@@ -113,10 +113,16 @@
       "id": "firebase_applications",
       "group": "Platform",
       "name": "Firebase database – applications",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Application targets one employee document per shift",
+        "Duplicate and denied applications do not report success",
+        "Invalid application paths and missing login make no request"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Optional application submission with simulated Firestore responses. Live accounts, application retrieval and employer decisions remain pending."
     },
     {
       "id": "registration",
