@@ -1,12 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:l3pl/main.dart';
+
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:l3pl/company_store.dart';
 
 void main() {
+  testWidgets('Retry loads the company profile after a failed read', (
+    tester,
+  ) async {
+    int calls = 0;
+    final client = MockClient((_) async {
+      if (++calls == 1) return http.Response('{}', 503);
+      return http.Response(
+        jsonEncode({
+          'fields': {
+            for (final key in CompanyStore.keys)
+              key: {
+                'stringValue': key == 'name' ? 'Recovered company' : 'example',
+              },
+          },
+        }),
+        200,
+      );
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Marketplace(
+          companyStore: CompanyStore(
+            client,
+            'demo',
+            'owner',
+            () async => 'test',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load company profile.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.text('Recovered company'), findsNothing);
+    await tester.tap(find.text('Employer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recovered company'), findsOneWidget);
+  });
   testWidgets('Company profile loads in employer mode', (tester) async {
     final client = MockClient((_) async => http.Response(
         jsonEncode({
