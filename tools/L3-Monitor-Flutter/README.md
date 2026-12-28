@@ -1,38 +1,23 @@
-# L3+ Development Monitor, Flutter port (not compiled yet)
+# L3+ Development Monitor (Flutter)
 
-Port of the WinForms monitor in `tools/L3-Monitor`. The C# files are unchanged.
+Flutter port of the WinForms monitor in `tools/L3-Monitor`, for Windows and Linux. The C# version is unchanged.
 
-## Files
-- `lib/core.dart`: paths, process runner, tracker model, date formats.
-- `lib/monitor.dart`: logic from Monitor.cs (board, phases, cycle start), Usage.cs (Codex usage and pace), Priority.cs (drag order and GitHub save), Dates.cs (first verified date).
-- `lib/main.dart`: the screen (header, zone tabs, four groups, usage page, buttons).
-
-## Same behaviour
-- Four groups: Still to do, Implementing, Testing, Finished. The group rules follow Monitor.cs `Stage()`.
-- Pause/Continue writes or deletes `.git/l3-paused`.
-- Cycle start runs `scripts/codex-loop.sh --start` and writes the `l3-ready-<owner>` file.
-- Usage reads `codex app-server` (rate limits) and keeps `l3-usage-history`.
-- Still to do can be dragged to set priority. The order is saved to GitHub with `gh api`.
-
-## Choosing the AI tool
-- `.git/l3-agent` holds `codex` (default) or `claude`. The header button switches it.
-- The loop (`scripts/codex-loop.sh`, draft in `pipeline-draft/`) reads the same file and runs `codex exec` or `claude -p`.
-- With Claude, the monitor does not read usage limits (Codex only). It shows "Claude CLI ready" when `claude --version` works.
-- The Claude flags (`--permission-mode acceptEdits`, `--allowedTools`) are not tested yet. Check them with `claude --help` first.
-
-## Windows and Linux
-- Tool names: `exe()` adds `.exe` on Windows only.
-- Bash: Git Bash on Windows, `bash` on Linux.
-- Python: `PYTHON` environment variable, else the Codex Python on Windows, else `python3`.
-- Project folder: `L3_ROOT` environment variable, else the Monitor.cs search.
-
-## Known differences and gaps
-- Not compiled or run. Needs Flutter SDK, `flutter pub get`, then `flutter run`.
-- No dark-mode-aware colours on the list tiles yet, and the three phase tiles are not drawn (the C# version hides them too).
-- Dart `List.sort` is not guaranteed stable. Ties in the priority order may differ from C# in rare cases.
-- Git worktree `.git` files: path resolution is a best effort.
-- Only the Dev zone has content, as in the C# version.
+## Codex or Claude
+The **Agent** button chooses who develops the next feature. The choice is saved in `.git/l3-agent`; Codex is the default.
+- **Codex:** as in the C# monitor. The app syncs and the signed-in Codex scheduled task picks up the work.
+- **Claude:** the app syncs and then starts Claude Code itself (`assets/claude-cycle.sh`), with the same instructions (`scripts/cycle.md`). It uses the signed-in Claude subscription, not an API key. Claude may edit files and run only `git`, `gh`, `flutter` and `dart`.
+- If Claude fails or finishes nothing, the app waits 15 minutes. See `.git/l3-claude-errors` and `.git/l3-claude-result`.
+- Both share one lock, so they never work at the same time. A cycle that is already running is not interrupted by the button.
+- The Codex scheduled task also starts cycles by itself. Pause it in Codex to use Claude only.
+- Usage limits and the trend are shown for Codex only.
 
 ## Run
-    flutter pub get
+Needs Flutter, Git (Git Bash on Windows), `gh`, Python, and `codex` or `claude` signed in.
+
+    flutter create --platforms=windows,linux .
     flutter run -d windows     (or -d linux)
+
+Set `L3_ROOT` to the l3pl checkout, and `L3_FLUTTER_BIN` if Flutter is not on PATH.
+Opening the app can start real work, as in the C# monitor. Run only one monitor per checkout.
+
+`pipeline/` is a separate loop draft. The app does not use it.

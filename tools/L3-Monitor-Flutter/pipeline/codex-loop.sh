@@ -80,7 +80,7 @@ agent() {
 run_agent() {   # $1 = prompt, $2 = file that receives the agent's last message
   local prompt="$1" out="$2"
   if [[ "$(agent)" == claude ]]; then
-    claude -p "$prompt" --permission-mode acceptEdits --allowedTools "Bash Edit Write Read Glob Grep" > "$out" 2>>"$common/agent-stderr.log" || true
+    claude -p "$prompt" --permission-mode acceptEdits --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(flutter:*),Bash(dart:*)" > "$out" 2>>"$common/agent-stderr.log" || true
   else
     codex exec --sandbox workspace-write -c model_reasoning_effort=low "$prompt" -o "$out"
   fi

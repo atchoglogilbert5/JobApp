@@ -54,14 +54,18 @@ class LimitsResult {
 /// Port of Monitor.cs (board, state, cycle start), Usage.cs, Priority.cs and Dates.cs.
 /// Field and method names follow the C# where possible.
 class Monitor extends ChangeNotifier {
-  Monitor(this.root) : git = gitDirOf(root) {
+  /// [enabled] false means read-only: it never starts work (used by tests).
+  Monitor(this.root, {this.enabled = true, this.claudeScript = '', bool autoStart = true})
+      : git = gitDirOf(root) {
     agent = _loadAgent();
     dirty = File(gp('l3-order-pending')).existsSync();
     if (dirty) saveAt = DateTime.now();
     pace = _loadPace();
     changePace(0);
-    refresh();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => refresh());
+    if (autoStart) {
+      refresh();
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => refresh());
+    }
   }
 
   final String root;
@@ -102,7 +106,9 @@ class Monitor extends ChangeNotifier {
 
   // Cycle start (StartCycle)
   bool syncing = false;
-  final bool enabled = true;
+  final bool enabled;
+  /// Text of assets/claude-cycle.sh. Copied into .git before use, so branch switches cannot remove it.
+  final String claudeScript;
   DateTime retry = DateTime.fromMillisecondsSinceEpoch(0);
 
   // Priority (Priority.cs)
@@ -148,8 +154,8 @@ class Monitor extends ChangeNotifier {
     } catch (_) {
       phase(-1, 'Waiting for local tracker');
     }
-    await saveOrder();
-    await updateUsage();
+    unawaited(saveOrder());
+    unawaited(updateUsage());
     unawaited(startCycle());
     if (loading || DateTime.now().isBefore(next)) {
       notifyListeners();
@@ -191,15 +197,31 @@ class Monitor extends ChangeNotifier {
   void setAgent(String a) {
     agent = a == 'claude' ? 'claude' : 'codex';
     File(gp('l3-agent')).writeAsStringSync(agent);
-    previous = '';
+    nextUsage = DateTime.fromMillisecondsSinceEpoch(0);
+    next = nextUsage;
+    retry = nextUsage;
     notifyListeners();
+  }
+
+  /// Minutes-long pause after a Claude cycle that failed or found nothing to finish,
+  /// so a used-up limit or an empty backlog does not restart Claude every second.
+  int claudeWait() {
+    if (agent != 'claude') return 0;
+    final f = File(gp('l3-claude-status'));
+    if (!f.existsSync()) return 0;
+    final parts = f.readAsStringSync().trim().split(' ');
+    final at = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    if (at == null || (parts[0] != 'failed' && parts[0] != 'wait')) return 0;
+    final left = at + 15 * 60 - DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    return left < 0 ? 0 : left;
   }
 
   Future<String> agentStatus() async {
     if (agent == 'claude') {
       try {
-        await runTool('claude', ['--version'], root);
-        return 'Claude CLI ready';
+        // Through bash, because npm installs claude as a script and not as claude.exe.
+        await runTool(bashPath(), ['-c', 'claude --version'], root, raw: true);
+        return 'Claude CLI installed';
       } catch (_) {
         return 'Claude CLI not found';
       }
@@ -255,6 +277,8 @@ class Monitor extends ChangeNotifier {
         phase(-1, 'Paused');
       } else if (delay() > 0) {
         phase(-1, 'Next feature in ${mmss(delay())}');
+      } else if (claudeWait() > 0) {
+        phase(-1, 'Claude stopped   /   Trying again in ${mmss(claudeWait())}');
       } else if (syncing) {
         phase(0, 'Syncing features');
       } else if (DateTime.now().isBefore(retry)) {
@@ -436,9 +460,24 @@ class Monitor extends ChangeNotifier {
     return 'python3';
   }
 
+  String bashPath() => Platform.isWindows ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
+
+  /// L3_FLUTTER_BIN can name the Flutter bin folder when flutter is not on PATH.
+  Map<String, String> cycleEnvironment() {
+    final env = Map<String, String>.from(Platform.environment);
+    env['PYTHON'] = pythonPath();
+    final flutterBin = env['L3_FLUTTER_BIN'];
+    if (flutterBin != null && flutterBin.isNotEmpty) {
+      final key = env.keys.firstWhere((k) => k.toUpperCase() == 'PATH', orElse: () => 'PATH');
+      env[key] = '$flutterBin${Platform.isWindows ? ';' : ':'}${env[key] ?? ''}';
+    }
+    return env;
+  }
+
   Future<void> startCycle() async {
     if (!enabled ||
         delay() > 0 ||
+        claudeWait() > 0 ||
         syncing ||
         DateTime.now().isBefore(retry) ||
         File(gp('l3-paused')).existsSync() ||
@@ -449,9 +488,9 @@ class Monitor extends ChangeNotifier {
     phase(0, 'Syncing features');
     notifyListeners();
     try {
-      final bash = Platform.isWindows ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
-      final env = Map<String, String>.from(Platform.environment);
-      env['PYTHON'] = pythonPath();
+      final bash = bashPath();
+      final who = agent;
+      final env = cycleEnvironment();
       final proc = await Process.start(bash, ['scripts/codex-loop.sh', '--start'],
           workingDirectory: root, environment: env, includeParentEnvironment: false);
       final outF = proc.stdout.transform(utf8.decoder).join();
@@ -464,9 +503,28 @@ class Monitor extends ChangeNotifier {
       if (!RegExp(r'^OWNER [0-9]+-[0-9]+$').hasMatch(line)) throw Exception('bad OWNER line');
       final key = line.substring(6);
       if (File(gp('codex-loop.lock/owner')).readAsStringSync().trim() != key) throw Exception('owner mismatch');
-      final ready = gp('l3-ready-$key');
-      File('$ready.tmp').writeAsStringSync(line);
-      await File('$ready.tmp').rename(ready);
+      if (who == 'claude') {
+        // Claude is started here. No ready file, so the Codex task cannot claim this cycle too.
+        final script = File(gp('l3-claude-cycle.sh'));
+        try {
+          if (claudeScript.isEmpty) throw Exception('claude script missing');
+          script.writeAsStringSync(claudeScript);
+          await Process.start(bash, [script.path.replaceAll(r'\', '/'), key],
+              workingDirectory: root,
+              environment: env,
+              includeParentEnvironment: false,
+              mode: ProcessStartMode.detached);
+        } catch (_) {
+          // Claude never started, so give back the lock this app has just taken.
+          await runTool(bash, ['scripts/codex-loop.sh', '--finish', key], root, raw: true);
+          rethrow;
+        }
+      } else {
+        // Codex: the signed-in Codex scheduled task claims this file (as in Monitor.cs).
+        final ready = gp('l3-ready-$key');
+        File('$ready.tmp').writeAsStringSync(line);
+        await File('$ready.tmp').rename(ready);
+      }
     } catch (_) {
       retry = DateTime.now().add(const Duration(minutes: 1));
     } finally {
@@ -506,7 +564,12 @@ class Monitor extends ChangeNotifier {
       return i < 0 ? big : i;
     }
 
-    lists[0].sort((a, b) => rank(a.id).compareTo(rank(b.id)));
+    // Tie-break on the current position, because Dart's sort is not stable.
+    final at = {for (var i = 0; i < lists[0].length; i++) lists[0][i].id: i};
+    lists[0].sort((a, b) {
+      final c = rank(a.id).compareTo(rank(b.id));
+      return c != 0 ? c : at[a.id]!.compareTo(at[b.id]!);
+    });
   }
 
   List<String> moveOrder(Entry f, int to) {

@@ -33,8 +33,8 @@ String gitDirOf(String root) {
 /// Like Monitor.cs Run(): runs a tool, throws on a non-zero exit code, returns trimmed stdout.
 /// Stderr is added only when withStderr is true (Monitor.cs does this for codex only).
 Future<String> runTool(String name, List<String> args, String cwd,
-    {bool withStderr = false, Duration timeout = const Duration(seconds: 12)}) async {
-  final p = await Process.start(exe(name), args, workingDirectory: cwd);
+    {bool withStderr = false, bool raw = false, Duration timeout = const Duration(seconds: 12)}) async {
+  final p = await Process.start(raw ? name : exe(name), args, workingDirectory: cwd);
   final out = p.stdout.transform(utf8.decoder).join();
   final err = p.stderr.transform(utf8.decoder).join();
   final code = await p.exitCode.timeout(timeout, onTimeout: () {

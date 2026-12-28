@@ -1,15 +1,67 @@
 import 'dart:io';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'core.dart';
 import 'monitor.dart';
 
-void main() => runApp(const MonitorApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Git on Windows can check files out with CRLF, which bash cannot run.
+  final script = (await rootBundle.loadString('assets/claude-cycle.sh')).replaceAll('\r', '');
+  runApp(MonitorApp(claudeScript: script));
+}
+
+/// Opens a page in the normal browser (Process.Start in Monitor.cs).
+void openLink(String url) {
+  if (Platform.isWindows) {
+    Process.start('rundll32', ['url.dll,FileProtocolHandler', url]);
+  } else {
+    Process.start(Platform.isMacOS ? 'open' : 'xdg-open', [url]);
+  }
+}
+
+/// Same colours as Monitor.cs Theme().
+ThemeData monitorTheme(bool dark) {
+  final accent = dark ? const Color(0xFF56E6BF) : const Color(0xFF00685A);
+  final text = dark ? const Color(0xFFF5F5F5) : const Color(0xFF192A42);
+  final muted = dark ? const Color(0xFFA9B9CF) : const Color(0xFF4A5B70);
+  final button = dark ? const Color(0xFF253145) : const Color(0xFFE1E9F3);
+  final active = dark ? const Color(0xFF194144) : const Color(0xFFD1F2EB);
+  final scheme = ColorScheme.fromSeed(
+    seedColor: accent,
+    brightness: dark ? Brightness.dark : Brightness.light,
+  ).copyWith(
+    primary: accent,
+    onPrimary: dark ? const Color(0xFF042A25) : Colors.white,
+    surface: dark ? const Color(0xFF182131) : Colors.white,
+    onSurface: text,
+    onSurfaceVariant: muted,
+    secondaryContainer: active,
+    onSecondaryContainer: accent,
+  );
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(2));
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: Platform.isWindows ? 'Segoe UI' : null,
+    scaffoldBackgroundColor: dark ? const Color(0xFF0E1421) : const Color(0xFFF2F6FA),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+          backgroundColor: button, foregroundColor: text, side: BorderSide.none, shape: shape),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: shape)),
+    textButtonTheme:
+        TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: muted, shape: shape)),
+  );
+}
 
 class MonitorApp extends StatefulWidget {
-  const MonitorApp({super.key});
+  const MonitorApp({super.key, required this.claudeScript});
+
+  final String claudeScript;
 
   @override
   State<MonitorApp> createState() => _MonitorAppState();
@@ -18,6 +70,7 @@ class MonitorApp extends StatefulWidget {
 class _MonitorAppState extends State<MonitorApp> {
   late bool dark;
   late final Monitor monitor;
+  late final AppLifecycleListener exitGuard;
 
   // Monitor.cs: monitor-theme.txt next to the program; dark unless it says "light".
   String get prefPath => '${File(Platform.resolvedExecutable).parent.path}${sep}monitor-theme.txt';
@@ -27,11 +80,16 @@ class _MonitorAppState extends State<MonitorApp> {
     super.initState();
     final f = File(prefPath);
     dark = !f.existsSync() || f.readAsStringSync() != 'light';
-    monitor = Monitor(findRoot());
+    monitor = Monitor(findRoot(), claudeScript: widget.claudeScript);
+    // Monitor.cs FormClosing: do not close in the middle of a sync.
+    exitGuard = AppLifecycleListener(
+      onExitRequested: () async => monitor.syncing ? AppExitResponse.cancel : AppExitResponse.exit,
+    );
   }
 
   @override
   void dispose() {
+    exitGuard.dispose();
     monitor.dispose();
     super.dispose();
   }
@@ -43,13 +101,12 @@ class _MonitorAppState extends State<MonitorApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF1941A1);
     return MaterialApp(
       title: 'L3+   |   Development monitor',
       debugShowCheckedModeBanner: false,
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-      theme: ThemeData(colorSchemeSeed: seed, useMaterial3: true, brightness: Brightness.light),
-      darkTheme: ThemeData(colorSchemeSeed: seed, useMaterial3: true, brightness: Brightness.dark),
+      theme: monitorTheme(false),
+      darkTheme: monitorTheme(true),
       home: MonitorPage(monitor: monitor, dark: dark, onToggleTheme: toggleTheme),
     );
   }
@@ -79,6 +136,8 @@ class MonitorPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   _zones(context, m),
                   const SizedBox(height: 8),
+                  Text(m.buildText, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 10),
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,8 +148,7 @@ class MonitorPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text(m.buildText, style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   _bottom(m),
                 ],
               ),
@@ -118,7 +176,7 @@ class MonitorPage extends StatelessWidget {
         const SizedBox(width: 8),
         OutlinedButton(
           onPressed: () => m.setAgent(m.agent == 'codex' ? 'claude' : 'codex'),
-          child: Text('Agent: ${m.agent}'),
+          child: Text(m.agent == 'claude' ? 'Agent: Claude' : 'Agent: Codex'),
         ),
         const SizedBox(width: 8),
         FilledButton(
@@ -237,7 +295,7 @@ class MonitorPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Codex usage', style: t.titleLarge),
+        Text(m.agent == 'claude' ? 'Claude usage' : 'Codex usage', style: t.titleLarge),
         const SizedBox(height: 16),
         Text(m.quota, style: t.bodyLarge),
         const SizedBox(height: 16),
@@ -273,16 +331,14 @@ class MonitorPage extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: OutlinedButton(
-            onPressed: () => launchUrl(Uri.parse('https://github.com/atchoglogilbert5/l3pl/actions'),
-                mode: LaunchMode.externalApplication),
+            onPressed: () => openLink('https://github.com/atchoglogilbert5/l3pl/actions'),
             child: const Text('GitHub builds  ↗'),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: OutlinedButton(
-            onPressed: () => launchUrl(Uri.parse('https://github.com/atchoglogilbert5/l3pl/pulls'),
-                mode: LaunchMode.externalApplication),
+            onPressed: () => openLink('https://github.com/atchoglogilbert5/l3pl/pulls'),
             child: const Text('Pull requests  ↗'),
           ),
         ),
