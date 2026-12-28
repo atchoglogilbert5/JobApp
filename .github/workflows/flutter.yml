@@ -25,6 +25,19 @@ jobs:
           flutter test --machine --coverage > /tmp/flutter-events.jsonl || status=$?
           cat /tmp/flutter-events.jsonl
           exit "$status"
+      - name: Verify Firebase Hosting web build
+        run: |
+          flutter build web
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("firebase.json").read_text())["hosting"]
+          assert config["public"] == "build/web"
+          assert {"source": "**", "destination": "/index.html"} in config["rewrites"]
+          for name in ("index.html", "flutter_bootstrap.js"):
+              assert (Path(config["public"]) / name).stat().st_size > 0
+          print("Web build and Hosting configuration checks passed (no deployment).")
+          PY
       - name: Update feature test statuses
         if: always() && !cancelled()
         run: |
