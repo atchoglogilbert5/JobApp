@@ -11,8 +11,6 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.text(label).first);
   await tester.tap(find.text(label).first);
   await tester.pumpAndSettle();
-  await tester.pump(const Duration(milliseconds: 400));
-  await tester.pumpAndSettle();
 }
 void main() {
   testWidgets('Empty marketplace starts in employee mode', (tester) async {
@@ -67,6 +65,18 @@ void main() {
     await tapText(tester, 'Employer');
     await tapText(tester, 'Verify hours');
     expect(find.text('Hours verified'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    await tester.tap(find.byTooltip('Work history'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Event service')), findsOneWidget);
+    expect(find.textContaining('minutes • Hours verified'), findsOneWidget);
+    await tapText(tester, 'Close');
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Event service: hours verified'), findsOneWidget);
+    expect(find.text('Event service: assigned'), findsWidgets);
+    expect(find.text('Event service: applied'), findsNothing);
+    await tapText(tester, 'Close');
   });
   testWidgets('Employer edits and cancels open shift', (tester) async {
     await tester.pumpWidget(const L3App());
@@ -82,6 +92,19 @@ void main() {
     expect(find.text('Status: cancelled'), findsOneWidget);
     await tapText(tester, 'Employee');
     expect(find.text('Apply'), findsNothing);
+  });
+  testWidgets('Empty history and role-specific inbox', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tester.tap(find.byTooltip('Work history'));
+    await tester.pumpAndSettle();
+    expect(find.text('No completed shifts yet.'), findsOneWidget);
+    await tapText(tester, 'Close');
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('No notifications yet.'), findsOneWidget);
+    await tapText(tester, 'Close');
+    await tapText(tester, 'Employer');
+    expect(find.byTooltip('Work history'), findsNothing);
   });
   testWidgets('Empty profile is rejected', (tester) async {
     await tester.pumpWidget(const L3App());
