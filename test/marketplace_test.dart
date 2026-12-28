@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:l3pl/main.dart';
+
+Future<void> fill(WidgetTester tester, List<String> values) async {
+  for (var i = 0; i < values.length; i++) {
+    await tester.enterText(find.byType(TextFormField).at(i), values[i]);
+  }
+}
+Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label).first);
+  await tester.pumpAndSettle();
+}
+void main() {
+  testWidgets('Empty marketplace starts in employee mode', (tester) async {
+    await tester.pumpWidget(const L3App());
+    expect(find.text('No shifts yet.'), findsOneWidget);
+    expect(find.text('Post shift'), findsNothing);
+  });
+  testWidgets('Employee and company profiles remain separate', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tapText(tester, 'Create profile');
+    await fill(tester, ['Demo Worker', 'Essen', 'Germany', '012345']);
+    await tapText(tester, 'Save profile');
+    expect(find.text('Demo Worker'), findsOneWidget);
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Create profile');
+    await fill(tester, ['Demo Company', 'Dortmund', 'Germany', '098765']);
+    await tapText(tester, 'Save profile');
+    expect(find.text('Demo Company'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    expect(find.text('Demo Worker'), findsOneWidget);
+  });
+  testWidgets('Shift posting, application, assignment and attendance', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Post shift');
+    await fill(tester, ['Event service', 'Essen', 'Germany', '012345']);
+    await tapText(tester, 'Post');
+    expect(find.text('Event service'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    await tapText(tester, 'Apply');
+    expect(find.text('Status: applied'), findsOneWidget);
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Assign');
+    await tapText(tester, 'Employee');
+    await tapText(tester, 'Clock in');
+    expect(find.text('Status: working'), findsOneWidget);
+    await tapText(tester, 'Clock out');
+    expect(find.text('Status: completed'), findsOneWidget);
+  });
+  testWidgets('Empty profile is rejected', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tapText(tester, 'Create profile');
+    await tapText(tester, 'Save profile');
+    expect(find.text('Required'), findsNWidgets(4));
+  });
+}
