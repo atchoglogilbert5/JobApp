@@ -207,7 +207,13 @@ class _MarketplaceState extends State<Marketplace> {
               Text('Contact: ${s.contact}'),
               if (s.hourlyRateCents != null) Text('Gross rate: ${euro(s.hourlyRateCents!)} / hour'),
               Text('Status: ${s.status.name}'),
-              if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) Text('Assigned employee: ${profiles[false]?[0] ?? "Demo employee"}'),
+              if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) ...[
+                Text('Assigned employee: ${profiles[false]?[0] ?? "Demo employee"}'),
+                if (profiles[false] != null)
+                  Text('Employee contact: ${profiles[false]![3]}')
+                else
+                  const Text('Employee contact not provided'),
+              ],
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
               if (action(s) != null) action(s)!,
