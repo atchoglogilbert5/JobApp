@@ -43,7 +43,8 @@ int? parseHourlyRate(String value) {
 String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
-  const Marketplace({super.key, this.companyStore});
+  const Marketplace({super.key, this.companyStore, this.employeeStore});
+  final EmployeeStore? employeeStore;
   final CompanyStore? companyStore;
   @override
   State<Marketplace> createState() => _MarketplaceState();
@@ -88,44 +89,49 @@ class _MarketplaceState extends State<Marketplace> {
       ],
     ));
   }
-  bool companyBusy = false;
+  final busy = <bool>{};
+  ProfileStore? storeFor(bool role) => role ? widget.companyStore : widget.employeeStore;
 
   @override
   void initState() {
     super.initState();
-    if (widget.companyStore != null) loadCompany();
+    for (final role in [true, false]) {
+      final store = storeFor(role);
+      if (store != null) loadProfile(role, store);
+    }
   }
 
-  Future<void> loadCompany() async {
-    companyBusy = true;
+  Future<void> loadProfile(bool role, ProfileStore store) async {
+    busy.add(role);
     try {
-      final values = await widget.companyStore!.load();
-      if (mounted && values != null) setState(() => profiles[true] = values);
+      final values = await store.load();
+      if (mounted && values != null) setState(() => profiles[role] = values);
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not load company profile.')));
+        const SnackBar(content: Text('Could not load profile.')));
     } finally {
-      if (mounted) setState(() => companyBusy = false);
+      if (mounted) setState(() => busy.remove(role));
     }
   }
 
   Future<void> editProfile() async {
     final role = employer;
-    if (role && companyBusy) return;
+    if (busy.contains(role)) return;
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
       'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'],
       profiles[role] ?? ['', '', '', '']);
     if (!mounted || result == null) return;
-    if (role && widget.companyStore != null) {
-      setState(() => companyBusy = true);
+    final store = storeFor(role);
+    if (store != null) {
+      setState(() => busy.add(role));
       try {
-        await widget.companyStore!.save(result);
+        await store.save(result);
       } catch (_) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Company profile was not saved.')));
+          const SnackBar(content: Text('Profile was not saved.')));
         return;
       } finally {
-        if (mounted) setState(() => companyBusy = false);
+        if (mounted) setState(() => busy.remove(role));
       }
     }
     if (mounted) setState(() => profiles[role] = result);
@@ -230,7 +236,7 @@ class _MarketplaceState extends State<Marketplace> {
       ], selected: {employer}, onSelectionChanged: (v) => setState(() => employer = v.first)),
       ListTile(
         leading: Icon(employer ? Icons.business : Icons.person),
-        title: Text(employer && companyBusy ? 'Updating company…' : profiles[employer]?[0] ?? 'Create profile'),
+        title: Text(busy.contains(employer) ? 'Updating profile…' : profiles[employer]?[0] ?? 'Create profile'),
         subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).join(' • ')),
         trailing: const Icon(Icons.edit),
         onTap: editProfile,
