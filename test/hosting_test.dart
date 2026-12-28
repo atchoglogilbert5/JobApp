@@ -15,4 +15,10 @@ void main() {
     expect(rule['headers'],
         contains(equals({'key': 'Cache-Control', 'value': 'no-cache'})));
   });
+  test('Hosting entry point bootstraps Flutter from the site root', () {
+    final html = File('web/index.html').readAsStringSync();
+    expect(html, contains(r'<base href="$FLUTTER_BASE_HREF">'));
+    expect(html, contains('src="flutter_bootstrap.js"'));
+    expect(html, contains('<title>L3+</title>'));
+  });
 }

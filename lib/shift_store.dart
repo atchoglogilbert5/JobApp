@@ -1,0 +1,56 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ShiftStore {
+  ShiftStore(this.client, this.project, this.owner, this.token) {
+    for (final value in [project, owner]) {
+      if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(value))
+        throw ArgumentError('Invalid path');
+    }
+  }
+  final http.Client client;
+  final String project, owner;
+  final Future<String> Function() token;
+
+  Future<String> save(List<String> details, int? cents, {String? id}) async {
+    if (id != null && !RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(id))
+      throw ArgumentError('Invalid shift');
+    final auth = await token();
+    if (auth.trim().isEmpty) throw StateError('Sign in required');
+    final path =
+        '/v1/projects/$project/databases/(default)/documents/companies/$owner/shifts';
+    final headers = {
+      'Authorization': 'Bearer $auth',
+      'Content-Type': 'application/json'
+    };
+    final fields = {
+      if (details.length > 5) 'schedule': {'stringValue': details[5].trim()},
+      'title': {'stringValue': details[0]},
+      'city': {'stringValue': details[1]},
+      'country': {'stringValue': details[2]},
+      'contact': {'stringValue': details[3]},
+      'hourlyRateCents': cents == null
+          ? {'nullValue': null}
+          : {'integerValue': cents.toString()},
+      if (id == null) 'status': {'stringValue': 'open'}
+    };
+    final body = jsonEncode({'fields': fields});
+    final response = id == null
+        ? await client.post(Uri.https('firestore.googleapis.com', path),
+            headers: headers, body: body)
+        : await client.patch(
+            Uri.https('firestore.googleapis.com', '$path/$id', {
+              'currentDocument.exists': 'true',
+              'updateMask.fieldPaths': fields.keys.toList()
+            }),
+            headers: headers,
+            body: body);
+    if (response.statusCode != 200) throw StateError('Cannot save shift');
+    final name = jsonDecode(utf8.decode(response.bodyBytes))['name'] as String;
+    final key = name.split('/').last;
+    if (name != '${path.substring(4)}/$key' ||
+        !RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(key) ||
+        (id != null && id != key)) throw StateError('Invalid document');
+    return key;
+  }
+}

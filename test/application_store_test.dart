@@ -1,0 +1,58 @@
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:l3pl/application_store.dart';
+
+void main() {
+  test('Application retry checks existing worker status', () async {
+    for (final status in ['applied', 'rejected']) {
+      final client = MockClient((r) async {
+        if (r.method == 'POST') return http.Response('{}', 409);
+        expect(r.url.path, endsWith('/applications/worker'));
+        return http.Response(
+            '{"fields":{"status":{"stringValue":"$status"}}}', 200);
+      });
+      final result = ApplicationStore(client, 'worker', () async => 'token')
+          .apply('demo', 'company', 'job');
+      await expectLater(
+          result, status == 'applied' ? completes : throwsStateError);
+    }
+  });
+  test('Application targets one employee document per shift', () async {
+    final requests = <http.Request>[];
+    final client = MockClient((request) async {
+      requests.add(request);
+      return http.Response('{}', 200);
+    });
+    await ApplicationStore(client, 'worker', () async => 'test')
+        .apply('demo', 'company', 'job');
+    final r = requests.single;
+    expect(r.method, 'POST');
+    expect(r.headers['Authorization'], 'Bearer test');
+    expect(r.url.path, endsWith('/companies/company/shifts/job/applications'));
+    expect(r.url.queryParameters['documentId'], 'worker');
+    expect(jsonDecode(r.body)['fields']['status']['stringValue'], 'applied');
+  });
+  test('Duplicate and denied applications do not report success', () async {
+    for (final code in [403, 409]) {
+      final store = ApplicationStore(
+          MockClient((_) async => http.Response('{}', code)),
+          'worker',
+          () async => 'test');
+      await expectLater(
+          store.apply('demo', 'company', 'job'), throwsStateError);
+    }
+  });
+  test('Invalid application paths and missing login make no request', () async {
+    var count = 0;
+    final store = ApplicationStore(MockClient((_) async {
+      count++;
+      return http.Response('{}', 200);
+    }), 'worker', () async => '');
+    await expectLater(
+        store.apply('demo', 'company', '../job'), throwsArgumentError);
+    await expectLater(store.apply('demo', 'company', 'job'), throwsStateError);
+    expect(count, 0);
+  });
+}

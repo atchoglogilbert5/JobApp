@@ -6,12 +6,18 @@ class CompanyStore extends ProfileStore {
       Future<String> Function() idToken)
       : super._('companies', client, project, uid, idToken);
   static const keys = ProfileStore.keys;
+  static const extra = ['street', 'contactPerson', 'email'];
+  @override
+  List<String> get optionalKeys => extra;
 }
 
 class EmployeeStore extends ProfileStore {
   EmployeeStore(http.Client client, String project, String uid,
       Future<String> Function() idToken)
       : super._('employees', client, project, uid, idToken);
+
+  @override
+  List<String> get optionalKeys => const ['skills', 'availability', 'email'];
 }
 
 sealed class ProfileStore {
@@ -29,6 +35,7 @@ sealed class ProfileStore {
   final String project, uid;
   final Future<String> Function() idToken;
   static const keys = ['name', 'city', 'country', 'contact'];
+  List<String> get optionalKeys => const [];
   Uri get document => Uri.https('firestore.googleapis.com',
       '/v1/projects/$project/databases/(default)/documents/$collection/$uid');
 
@@ -42,16 +49,19 @@ sealed class ProfileStore {
   }
 
   Future<void> save(List<String> values) async {
-    if (values.length != keys.length || values.any((v) => v.trim().isEmpty)) {
+    final columns =
+        values.length == keys.length ? keys : [...keys, ...optionalKeys];
+    if (values.length != columns.length ||
+        values.take(keys.length).any((v) => v.trim().isEmpty)) {
       throw ArgumentError('Incomplete profile');
     }
     final response = await client.patch(
-        document.replace(queryParameters: {'updateMask.fieldPaths': keys}),
+        document.replace(queryParameters: {'updateMask.fieldPaths': columns}),
         headers: await headers(),
         body: jsonEncode({
           'fields': {
-            for (var i = 0; i < keys.length; i++)
-              keys[i]: {'stringValue': values[i].trim()}
+            for (var i = 0; i < columns.length; i++)
+              columns[i]: {'stringValue': values[i].trim()}
           }
         }));
     if (response.statusCode != 200) throw StateError('Profile save failed');
@@ -62,6 +72,11 @@ sealed class ProfileStore {
     if (response.statusCode == 404) return null;
     if (response.statusCode != 200) throw StateError('Profile read failed');
     final fields = jsonDecode(utf8.decode(response.bodyBytes))['fields'];
-    return [for (final key in keys) fields[key]['stringValue'] as String];
+    return [
+      for (final key in keys) fields[key]['stringValue'] as String,
+      if (optionalKeys.any((key) => fields.containsKey(key)))
+        for (final key in optionalKeys)
+          (fields[key]?['stringValue'] as String?) ?? '',
+    ];
   }
 }
