@@ -73,10 +73,15 @@
       "id": "firebase_employees",
       "group": "Platform",
       "name": "Firebase database – employees",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Employee reads and edits stay in the employee document",
+        "Denied employee save keeps the previous profile"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Simulated Firestore requests only. Live sign-in, project and permissions still required."
     },
     {
       "id": "firebase_shifts",

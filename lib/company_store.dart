@@ -1,11 +1,26 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-class CompanyStore {
-  CompanyStore(this.client, this.project, this.uid, this.idToken) {
+class CompanyStore extends ProfileStore {
+  CompanyStore(http.Client client, String project, String uid,
+      Future<String> Function() idToken)
+      : super._('companies', client, project, uid, idToken);
+  static const keys = ProfileStore.keys;
+}
+
+class EmployeeStore extends ProfileStore {
+  EmployeeStore(http.Client client, String project, String uid,
+      Future<String> Function() idToken)
+      : super._('employees', client, project, uid, idToken);
+}
+
+sealed class ProfileStore {
+  final String collection;
+  ProfileStore._(
+      this.collection, this.client, this.project, this.uid, this.idToken) {
     for (final part in [project, uid]) {
       if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(part)) {
-        throw ArgumentError('Invalid company path');
+        throw ArgumentError('Invalid profile path');
       }
     }
   }
@@ -15,7 +30,7 @@ class CompanyStore {
   final Future<String> Function() idToken;
   static const keys = ['name', 'city', 'country', 'contact'];
   Uri get document => Uri.https('firestore.googleapis.com',
-      '/v1/projects/$project/databases/(default)/documents/companies/$uid');
+      '/v1/projects/$project/databases/(default)/documents/$collection/$uid');
 
   Future<Map<String, String>> headers() async {
     final token = await idToken();
@@ -39,13 +54,13 @@ class CompanyStore {
               keys[i]: {'stringValue': values[i].trim()}
           }
         }));
-    if (response.statusCode != 200) throw StateError('Company save failed');
+    if (response.statusCode != 200) throw StateError('Profile save failed');
   }
 
   Future<List<String>?> load() async {
     final response = await client.get(document, headers: await headers());
     if (response.statusCode == 404) return null;
-    if (response.statusCode != 200) throw StateError('Company read failed');
+    if (response.statusCode != 200) throw StateError('Profile read failed');
     final fields = jsonDecode(utf8.decode(response.bodyBytes))['fields'];
     return [for (final key in keys) fields[key]['stringValue'] as String];
   }
