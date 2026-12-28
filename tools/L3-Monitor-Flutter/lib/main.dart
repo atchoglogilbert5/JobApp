@@ -116,6 +116,11 @@ class MonitorPage extends StatelessWidget {
           child: Text(m.chosen == 6 ? '←  Features' : 'Usage & speed'),
         ),
         const SizedBox(width: 8),
+        OutlinedButton(
+          onPressed: () => m.setAgent(m.agent == 'codex' ? 'claude' : 'codex'),
+          child: Text('Agent: ${m.agent}'),
+        ),
+        const SizedBox(width: 8),
         FilledButton(
           onPressed: m.togglePause,
           child: Text(m.paused ? 'Continue development' : 'Pause development'),

@@ -55,6 +55,7 @@ class LimitsResult {
 /// Field and method names follow the C# where possible.
 class Monitor extends ChangeNotifier {
   Monitor(this.root) : git = gitDirOf(root) {
+    agent = _loadAgent();
     dirty = File(gp('l3-order-pending')).existsSync();
     if (dirty) saveAt = DateTime.now();
     pace = _loadPace();
@@ -66,6 +67,9 @@ class Monitor extends ChangeNotifier {
   final String root;
   final String git;
   Timer? _timer;
+
+  // Which AI tool runs the development loop: "codex" (default) or "claude" (.git/l3-agent).
+  String agent = 'codex';
 
   // Board state
   List<Entry> features = [];
@@ -154,7 +158,7 @@ class Monitor extends ChangeNotifier {
     unawaited(updateDates());
     loading = true;
     try {
-      codex = await codexStatus();
+      codex = await agentStatus();
       final json = await runTool(
           'gh', ['run', 'list', '-w', 'flutter.yml', '-L', '1', '--json', 'status,conclusion,headBranch,displayTitle,headSha'], root);
       final runs = (jsonDecode(json) as List).cast<Map<String, dynamic>>();
@@ -175,6 +179,32 @@ class Monitor extends ChangeNotifier {
     nextUsage = DateTime.fromMillisecondsSinceEpoch(0);
     next = DateTime.fromMillisecondsSinceEpoch(0);
     refresh();
+  }
+
+  String _loadAgent() {
+    final f = File(gp('l3-agent'));
+    if (!f.existsSync()) return 'codex';
+    final a = f.readAsStringSync().trim();
+    return a == 'claude' ? 'claude' : 'codex';
+  }
+
+  void setAgent(String a) {
+    agent = a == 'claude' ? 'claude' : 'codex';
+    File(gp('l3-agent')).writeAsStringSync(agent);
+    previous = '';
+    notifyListeners();
+  }
+
+  Future<String> agentStatus() async {
+    if (agent == 'claude') {
+      try {
+        await runTool('claude', ['--version'], root);
+        return 'Claude CLI ready';
+      } catch (_) {
+        return 'Claude CLI not found';
+      }
+    }
+    return codexStatus();
   }
 
   Future<String> codexStatus() async {
@@ -652,6 +682,15 @@ class Monitor extends ChangeNotifier {
 
   Future<void> updateUsage() async {
     if (reading || DateTime.now().isBefore(nextUsage)) return;
+    if (agent != 'codex') {
+      // Usage reading uses the Codex app-server. Claude has no equivalent in this monitor yet.
+      meter = 'Claude';
+      quota = 'Usage is read from Codex only.\nSwitch to Codex to see limits.';
+      trend = 'Trend unavailable for Claude.';
+      nextUsage = DateTime.now().add(const Duration(minutes: 2));
+      notifyListeners();
+      return;
+    }
     reading = true;
     notifyListeners();
     try {

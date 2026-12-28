@@ -14,6 +14,12 @@ Port of the WinForms monitor in `tools/L3-Monitor`. The C# files are unchanged.
 - Usage reads `codex app-server` (rate limits) and keeps `l3-usage-history`.
 - Still to do can be dragged to set priority. The order is saved to GitHub with `gh api`.
 
+## Choosing the AI tool
+- `.git/l3-agent` holds `codex` (default) or `claude`. The header button switches it.
+- The loop (`scripts/codex-loop.sh`, draft in `pipeline-draft/`) reads the same file and runs `codex exec` or `claude -p`.
+- With Claude, the monitor does not read usage limits (Codex only). It shows "Claude CLI ready" when `claude --version` works.
+- The Claude flags (`--permission-mode acceptEdits`, `--allowedTools`) are not tested yet. Check them with `claude --help` first.
+
 ## Windows and Linux
 - Tool names: `exe()` adds `.exe` on Windows only.
 - Bash: Git Bash on Windows, `bash` on Linux.
