@@ -13,6 +13,32 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 void main() {
+  test('Hourly rates and worked-duration gross estimates use cents', () {
+    expect(parseHourlyRate('15,50'), 1550);
+    expect(parseHourlyRate('17'), 1700);
+    expect(parseHourlyRate(''), isNull);
+    expect(parseHourlyRate('-2'), isNull);
+    expect(parseHourlyRate('12.123'), isNull);
+    final shift = Shift('Service', 'Essen', 'Germany', '0123',
+        hourlyRateCents: 1600);
+    expect(shift.grossEstimateCents, isNull);
+    shift.start = DateTime.utc(2026, 12, 28, 12);
+    shift.end = shift.start!.add(const Duration(hours: 1, minutes: 30));
+    expect(shift.grossEstimateCents, 2400);
+    shift.end = shift.start!.subtract(const Duration(minutes: 1));
+    expect(shift.grossEstimateCents, isNull);
+  });
+  testWidgets('Earnings are employee-only and show no payment claim', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tester.tap(find.byTooltip('Earnings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verified gross estimate: €0.00'), findsOneWidget);
+    expect(find.text('Pending verification: €0.00'), findsOneWidget);
+    expect(find.text('Demo estimates only; no payments have been made.'), findsOneWidget);
+    await tapText(tester, 'Close');
+    await tapText(tester, 'Employer');
+    expect(find.byTooltip('Earnings'), findsNothing);
+  });
   testWidgets('Empty marketplace starts in employee mode', (tester) async {
     await tester.pumpWidget(const L3App());
     expect(find.text('No shifts yet.'), findsOneWidget);
