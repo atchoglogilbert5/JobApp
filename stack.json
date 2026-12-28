@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "name": "L3+",
+  "market": "Germany; international rollout paused",
+  "components": [
+    {
+      "id": "frontend",
+      "technology": "Flutter / Dart",
+      "status": "local"
+    },
+    {
+      "id": "source",
+      "technology": "GitHub AG5 / l3pl",
+      "status": "implemented"
+    },
+    {
+      "id": "ci",
+      "technology": "GitHub Actions / Flutter Test",
+      "status": "implemented"
+    },
+    {
+      "id": "hosting",
+      "technology": "Firebase Hosting",
+      "status": "not_implemented"
+    },
+    {
+      "id": "companies_db",
+      "technology": "Firebase database – companies",
+      "status": "not_implemented"
+    },
+    {
+      "id": "employees_db",
+      "technology": "Firebase database – employees",
+      "status": "not_implemented"
+    },
+    {
+      "id": "shifts_db",
+      "technology": "Firebase database – shifts",
+      "status": "not_implemented"
+    },
+    {
+      "id": "applications_db",
+      "technology": "Firebase database – applications",
+      "status": "not_implemented"
+    },
+    {
+      "id": "auth",
+      "technology": "Firebase Authentication",
+      "status": "not_implemented"
+    }
+  ],
+  "notes": "Firebase project ID and specific database product are not yet confirmed. No live accounts, persistent records or payments."
+}

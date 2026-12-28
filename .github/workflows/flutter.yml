@@ -11,10 +11,55 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test --coverage
+      - name: Run Flutter tests with machine results
         if: success() || failure()
+        run: |
+          status=0
+          flutter test --machine --coverage > /tmp/flutter-events.jsonl || status=$?
+          cat /tmp/flutter-events.jsonl
+          exit "$status"
+      - name: Update feature test statuses
+        if: always() && !cancelled()
+        run: |
+          if [ ! -f /tmp/flutter-events.jsonl ]; then touch /tmp/flutter-events.jsonl; fi
+          python3 scripts/update_feature_status.py /tmp/flutter-events.jsonl --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: feature-status
+          path: features.json
+          if-no-files-found: error
+  publish-status:
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: feature-status
+          path: /tmp/feature-status
+      - name: Persist results if source revision still current
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Newer revision exists; refusing to publish stale test results."
+            exit 0
+          fi
+          cp /tmp/feature-status/features.json features.json
+          git config user.name "L3+ CI"
+          git config user.email "actions@users.noreply.github.com"
+          git add features.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update feature test statuses [skip ci]"
+          git push origin HEAD:main

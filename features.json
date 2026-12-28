@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "scope": "Local prototype; passed tests do not establish production readiness.",
+  "source": "Migrated from Run 04 docs/features.md (32 rows), current source, and verified CI #14. Infrastructure rows kept separate. Maintenance tests are documented separately.",
+  "features": [
+    {
+      "id": "international",
+      "group": "Platform",
+      "name": "International support",
+      "implementation": "paused",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "flutter_foundation",
+      "group": "Platform",
+      "name": "Flutter foundation",
+      "implementation": "local",
+      "tests": [
+        "Empty marketplace starts in employee mode"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "firebase_hosting",
+      "group": "Platform",
+      "name": "Firebase Hosting",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "firebase_companies",
+      "group": "Platform",
+      "name": "Firebase database – companies",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "firebase_employees",
+      "group": "Platform",
+      "name": "Firebase database – employees",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "firebase_shifts",
+      "group": "Platform",
+      "name": "Firebase database – shifts",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "firebase_applications",
+      "group": "Platform",
+      "name": "Firebase database – applications",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "registration",
+      "group": "All",
+      "name": "Firebase Auth — registration",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "login",
+      "group": "All",
+      "name": "Firebase Auth — login",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "view_shifts",
+      "group": "All",
+      "name": "View shifts",
+      "implementation": "local",
+      "tests": [
+        "Empty marketplace starts in employee mode",
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "role_actions",
+      "group": "All",
+      "name": "Role-specific interfaces and actions",
+      "implementation": "local",
+      "tests": [
+        "Empty marketplace starts in employee mode",
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "contact_details",
+      "group": "All",
+      "name": "Contact details",
+      "implementation": "partial",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "notes": "Contact display exists; complete contact functionality is not verified."
+    },
+    {
+      "id": "employee_profile",
+      "group": "Employee",
+      "name": "Employee profile",
+      "implementation": "local",
+      "tests": [
+        "Employee and company profiles remain separate",
+        "Empty profile is rejected"
+      ],
+      "test_status": "partial",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      },
+      "test_scope": "partial",
+      "notes": "Creation and validation tested; editing existing profiles not separately verified."
+    },
+    {
+      "id": "apply_shift",
+      "group": "Employee",
+      "name": "Apply for shifts",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "accept_shift",
+      "group": "Employee",
+      "name": "Accept shift",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "decline_shift",
+      "group": "Employee",
+      "name": "Decline shift",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "clock_in",
+      "group": "Employee",
+      "name": "Clock in",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "clock_out",
+      "group": "Employee",
+      "name": "Clock out",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "earnings",
+      "group": "Employee",
+      "name": "View earnings (gross estimates only)",
+      "implementation": "local",
+      "tests": [
+        "Hourly rates and worked-duration gross estimates use cents",
+        "Earnings are employee-only and show no payment claim"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "work_history",
+      "group": "Employee",
+      "name": "View work history",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance",
+        "Empty history and role-specific inbox"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "company_profile",
+      "group": "Employer",
+      "name": "Company profile",
+      "implementation": "local",
+      "tests": [
+        "Employee and company profiles remain separate",
+        "Empty profile is rejected"
+      ],
+      "test_status": "partial",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      },
+      "test_scope": "partial",
+      "notes": "Creation and validation tested; editing existing profiles not separately verified."
+    },
+    {
+      "id": "create_shift",
+      "group": "Employer",
+      "name": "Create shifts",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "edit_shift",
+      "group": "Employer",
+      "name": "Edit shifts",
+      "implementation": "local",
+      "tests": [
+        "Employer edits and cancels open shift"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "cancel_shift",
+      "group": "Employer",
+      "name": "Cancel shifts",
+      "implementation": "local",
+      "tests": [
+        "Employer edits and cancels open shift"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "reject_applicant",
+      "group": "Employer",
+      "name": "Reject applicants",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "accept_applicant",
+      "group": "Employer",
+      "name": "Assign employees / accept applications",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "assigned_employees",
+      "group": "Employer",
+      "name": "View assigned employee",
+      "implementation": "local",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "verify_hours",
+      "group": "Employer",
+      "name": "Verify working hours",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "notifications",
+      "group": "All",
+      "name": "In-app notifications",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance",
+        "Empty history and role-specific inbox"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "payments",
+      "group": "Employer",
+      "name": "Manage payments",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },
+    {
+      "id": "contracts",
+      "group": "Platform",
+      "name": "Contracts",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "provisional": true
+    },
+    {
+      "id": "ai_shift_sourcing",
+      "group": "Platform",
+      "name": "AI shift sourcing",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "provisional": true
+    }
+  ],
+  "maintenance_tests": [
+    {
+      "id": "form_lifecycle",
+      "group": "Platform",
+      "name": "Form validation and lifecycle",
+      "implementation": "local",
+      "tests": [
+        "Empty profile is rejected"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    },
+    {
+      "id": "shift_lifecycle_tests",
+      "group": "Platform",
+      "name": "Shift lifecycle automated tests",
+      "implementation": "local",
+      "tests": [
+        "Shift posting, application, assignment and attendance",
+        "Employer edits and cancels open shift"
+      ],
+      "test_status": "passed",
+      "test_evidence": {
+        "commit": "0365de8d2efeeadc1f66bff52db2a413868a3f98",
+        "run_id": "52312125290",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312125290",
+        "source": "successful Flutter CI test step; exact test names inspected from source"
+      }
+    }
+  ]
+}
