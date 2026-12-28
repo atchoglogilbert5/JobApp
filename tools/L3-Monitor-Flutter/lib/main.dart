@@ -161,30 +161,39 @@ class MonitorPage extends StatelessWidget {
 
   Widget _header(BuildContext context, Monitor m) {
     final t = Theme.of(context).textTheme;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(m.stateText,
-              style: t.titleLarge, overflow: TextOverflow.ellipsis, maxLines: 1),
+        Row(
+          children: [
+            Expanded(
+              child: Text(m.stateText, style: t.titleLarge, overflow: TextOverflow.ellipsis, maxLines: 1),
+            ),
+            Text(m.meter,
+                textAlign: TextAlign.right,
+                style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+          ],
         ),
-        Text(m.meter, textAlign: TextAlign.right, style: t.bodySmall),
-        const SizedBox(width: 12),
-        OutlinedButton(
-          onPressed: () => m.setChosen(m.chosen == 6 ? 0 : 6),
-          child: Text(m.chosen == 6 ? '←  Features' : 'Usage & speed'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton(
+              onPressed: m.togglePause,
+              child: Text(m.paused ? 'Continue development' : 'Pause development'),
+            ),
+            OutlinedButton(
+              onPressed: () => m.setAgent(m.agent == 'codex' ? 'claude' : 'codex'),
+              child: Text(m.agent == 'claude' ? 'Agent: Claude' : 'Agent: Codex'),
+            ),
+            OutlinedButton(
+              onPressed: () => m.setChosen(m.chosen == 6 ? 0 : 6),
+              child: Text(m.chosen == 6 ? '←  Features' : 'Usage & speed'),
+            ),
+            OutlinedButton(onPressed: onToggleTheme, child: Text(dark ? 'Light mode' : 'Dark mode')),
+          ],
         ),
-        const SizedBox(width: 8),
-        OutlinedButton(
-          onPressed: () => m.setAgent(m.agent == 'codex' ? 'claude' : 'codex'),
-          child: Text(m.agent == 'claude' ? 'Agent: Claude' : 'Agent: Codex'),
-        ),
-        const SizedBox(width: 8),
-        FilledButton(
-          onPressed: m.togglePause,
-          child: Text(m.paused ? 'Continue development' : 'Pause development'),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton(onPressed: onToggleTheme, child: Text(dark ? 'Light mode' : 'Dark mode')),
       ],
     );
   }
