@@ -180,6 +180,12 @@ class _MarketplaceState extends State<Marketplace> {
     }
   }
 
+  @override
+  void didUpdateWidget(Marketplace oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.employeeStore != widget.employeeStore) workerDraft = null;
+  }
+
   Future<void> loadProfile(bool role, ProfileStore store) async {
     if (busy.contains(role)) return;
     setState(() => busy.add(role));
@@ -204,6 +210,7 @@ class _MarketplaceState extends State<Marketplace> {
     }
   }
 
+  List<String>? workerDraft;
   Future<void> editProfile() async {
     final role = employer;
     if (busy.contains(role)) return;
@@ -212,7 +219,7 @@ class _MarketplaceState extends State<Marketplace> {
         if (role) ...['Street address (optional)', 'Contact person (optional)']
         else ...['Skills (optional)', 'Availability (optional)'],
         'Contact email (optional)'],
-      profiles[role] ?? ['', '', '', ''], profile: true);
+      (!role ? workerDraft : null) ?? profiles[role] ?? ['', '', '', ''], profile: true);
     if (!mounted || result == null) return;
     final store = storeFor(role);
     if (store != null) {
@@ -220,6 +227,7 @@ class _MarketplaceState extends State<Marketplace> {
       try {
         await store.save(result);
       } catch (_) {
+        if (!role && mounted && storeFor(false) == store) workerDraft = result;
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile was not saved.')));
         return;
@@ -227,6 +235,7 @@ class _MarketplaceState extends State<Marketplace> {
         if (mounted) setState(() => busy.remove(role));
       }
     }
+    if (!role) workerDraft = null;
     if (mounted) setState(() => profiles[role] = result);
   }
   bool savingShift = false;
