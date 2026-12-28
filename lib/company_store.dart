@@ -15,6 +15,9 @@ class EmployeeStore extends ProfileStore {
   EmployeeStore(http.Client client, String project, String uid,
       Future<String> Function() idToken)
       : super._('employees', client, project, uid, idToken);
+
+  @override
+  List<String> get optionalKeys => const ['skills', 'availability', 'email'];
 }
 
 sealed class ProfileStore {

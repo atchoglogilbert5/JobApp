@@ -21,6 +21,25 @@ class Shift {
   Shift(this.title, this.location, this.country, this.contact, {this.hourlyRateCents});
   String title, location, country, contact;
   String? documentId;
+  String? schedule;
+  bool sample = false;
+  final applicants = <String>{};
+  String? assigned;
+
+  bool apply(String worker) {
+    if (status != ShiftStatus.open && status != ShiftStatus.applied) return false;
+    if (!applicants.add(worker)) return false;
+    status = ShiftStatus.applied;
+    return true;
+  }
+
+  bool assign(String worker) {
+    if (status != ShiftStatus.applied || assigned != null || !applicants.contains(worker)) return false;
+    assigned = worker;
+    status = ShiftStatus.assigned;
+    return true;
+  }
+
   int? hourlyRateCents;
   int? get grossEstimateCents {
     final rate = hourlyRateCents;
@@ -59,10 +78,21 @@ class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
   final profiles = <bool, List<String>>{};
   final shifts = <Shift>[];
+  String get worker => profiles[false]?.first ?? 'Demo employee';
+  List<Shift> get visibleShifts => employer ? shifts.where((s) => !s.sample).toList() : shifts;
+  void sampleShifts() {
+    if (shifts.any((s) => s.sample)) return;
+    setState(() {
+      shifts.addAll([
+        Shift('Sample • Café service', 'Bonn', 'Germany', 'Demo', hourlyRateCents: 1500)..sample = true..schedule = '09:00–13:00',
+        Shift('Sample • Event setup', 'Essen', 'Germany', 'Demo', hourlyRateCents: 1700)..sample = true..schedule = '14:00–18:00',
+      ]);
+    });
+  }
   final inbox = <bool, List<String>>{false: [], true: []};
 
   Future<List<String>?> editFields(String title, String submit,
-      List<String> labels, List<String> initial, {bool company = false}) async {
+      List<String> labels, List<String> initial, {bool profile = false}) async {
     final values = List<String>.of(initial);
     while (values.length < labels.length) { values.add(''); }
     final form = GlobalKey<FormState>();
@@ -74,11 +104,11 @@ class _MarketplaceState extends State<Marketplace> {
           initialValue: values[i],
           onChanged: (v) => values[i] = v,
           decoration: InputDecoration(labelText: labels[i]),
-          keyboardType: company && i == 6 ? TextInputType.emailAddress :
-            !company && i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
+          keyboardType: profile && i == 6 ? TextInputType.emailAddress :
+            !profile && i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
             (i == 3 ? TextInputType.phone : TextInputType.text),
           validator: (v) {
-            if (company && i >= 4) {
+            if (profile && i >= 4) {
               final text = v?.trim() ?? '';
               if (text.isEmpty) return null;
               if (i == 6 && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)) {
@@ -86,10 +116,11 @@ class _MarketplaceState extends State<Marketplace> {
               }
               return null;
             }
-            if (company && i == 3 && (!RegExp(r'^\+?[0-9 ()-]+$').hasMatch(v?.trim() ?? '') ||
+            if (profile && i == 3 && (v?.trim().isNotEmpty ?? false) && (!RegExp(r'^\+?[0-9 ()-]+$').hasMatch(v?.trim() ?? '') ||
                 (v ?? '').replaceAll(RegExp(r'\D'), '').length < 3)) {
               return 'Enter a phone number';
             }
+            if (!profile && i == 5) return null;
             if (i == 4) {
               return v == null || v.trim().isEmpty || parseHourlyRate(v) != null
                   ? null : 'Enter a positive hourly rate (max 2 decimals)';
@@ -147,8 +178,10 @@ class _MarketplaceState extends State<Marketplace> {
     if (busy.contains(role)) return;
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
       'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number',
-        if (role) ...['Street address (optional)', 'Contact person (optional)', 'Contact email (optional)']],
-      profiles[role] ?? ['', '', '', ''], company: role);
+        if (role) ...['Street address (optional)', 'Contact person (optional)']
+        else ...['Skills (optional)', 'Availability (optional)'],
+        'Contact email (optional)'],
+      profiles[role] ?? ['', '', '', ''], profile: true);
     if (!mounted || result == null) return;
     final store = storeFor(role);
     if (store != null) {
@@ -169,10 +202,10 @@ class _MarketplaceState extends State<Marketplace> {
   Future<void> addShift([Shift? existing]) async {
     final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
       existing == null ? 'Post' : 'Save shift',
-      ['Job title', 'City / location', 'Country', 'Business contact number', 'Gross EUR/hour (optional)'],
+      ['Job title', 'City / location', 'Country', 'Business contact number', 'Gross EUR/hour (optional)', 'Date and time (optional)'],
       existing == null ? ['', '', 'Germany', '', ''] :
         [existing.title, existing.location, existing.country, existing.contact,
-          existing.hourlyRateCents == null ? '' : (existing.hourlyRateCents! / 100).toStringAsFixed(2)]);
+          existing.hourlyRateCents == null ? '' : (existing.hourlyRateCents! / 100).toStringAsFixed(2), existing.schedule ?? '']);
     if (!mounted || result == null || savingShift) return;
     final store = widget.shiftStore;
     String? id;
@@ -191,8 +224,9 @@ class _MarketplaceState extends State<Marketplace> {
     if (!mounted) return;
     setState(() {
       if (existing == null) {
-        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4]))..documentId = id);
+        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4]))..documentId = id..schedule = result[5]);
       } else {
+        existing.schedule = result[5];
         existing.title = result[0];
         existing.location = result[1];
         existing.country = result[2];
@@ -259,7 +293,7 @@ class _MarketplaceState extends State<Marketplace> {
       await store.apply(source.project, source.owner, id);
       if (!mounted || s.status != ShiftStatus.open) return;
       setState(() {
-        s.status = ShiftStatus.applied;
+        s.apply(worker);
         notifyRole(true, '${s.title}: applied');
       });
     } catch (_) {
@@ -274,9 +308,22 @@ class _MarketplaceState extends State<Marketplace> {
     String? label;
     VoidCallback? change;
     if (employer && s.status == ShiftStatus.applied) {
-      label = 'Assign'; change = () => s.status = ShiftStatus.assigned;
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Applicants (${s.applicants.length})'),
+        for (final name in s.applicants) Row(children: [
+          Expanded(child: Text(name)),
+          FilledButton(onPressed: () => setState(() {
+            if (s.assign(name)) notifyRole(false, '${s.title}: assigned');
+          }), child: const Text('Assign')),
+        ]),
+      ]);
     } else if (!employer) {
+      if (s.assigned != null && s.assigned != worker) return null;
       switch (s.status) {
+        case ShiftStatus.applied:
+          if (s.applicants.contains(worker)) return null;
+          continue open;
+        open:
         case ShiftStatus.open:
           if (widget.applicationStore != null) {
             return FilledButton(
@@ -284,7 +331,7 @@ class _MarketplaceState extends State<Marketplace> {
               child: Text(applying.contains(s) ? 'Applying…' : 'Apply'),
             );
           }
-          label = 'Apply'; change = () => s.status = ShiftStatus.applied; break;
+          label = 'Apply'; change = () => s.apply(worker); break;
         case ShiftStatus.assigned:
           label = 'Accept shift'; change = () => s.status = ShiftStatus.accepted; break;
         case ShiftStatus.accepted:
@@ -301,7 +348,9 @@ class _MarketplaceState extends State<Marketplace> {
     }), child: Text(label));
   }
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final shown = visibleShifts;
+    return Scaffold(
     appBar: AppBar(title: const Text('L3+'), actions: [
       if (!employer) IconButton(tooltip: 'Earnings', onPressed: showEarnings, icon: const Icon(Icons.payments_outlined)),
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
@@ -321,19 +370,23 @@ class _MarketplaceState extends State<Marketplace> {
         trailing: const Icon(Icons.edit),
         onTap: editProfile,
       ),
-      Expanded(child: shifts.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
-        padding: const EdgeInsets.all(16), itemCount: shifts.length, itemBuilder: (context, i) {
-          final s = shifts[i];
+      if (employer) Text('My shifts (${shown.length})')
+      else if (widget.shiftStore == null && !shifts.any((s) => s.sample))
+        TextButton(onPressed: sampleShifts, child: const Text('Load sample shifts')),
+      Expanded(child: shown.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
+        padding: const EdgeInsets.all(16), itemCount: shown.length, itemBuilder: (context, i) {
+          final s = shown[i];
           return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.title, style: Theme.of(context).textTheme.titleLarge),
               Text('${s.location}, ${s.country}'),
-              Text('Contact: ${s.contact}'),
+              if (s.schedule?.isNotEmpty ?? false) Text(s.schedule!),
+              if (!s.sample) Text('Contact: ${s.contact}'),
               if (s.hourlyRateCents != null) Text('Gross rate: ${euro(s.hourlyRateCents!)} / hour'),
               Text('Status: ${s.status.name}'),
               if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) ...[
-                Text('Assigned employee: ${profiles[false]?[0] ?? "Demo employee"}'),
-                if (profiles[false] != null)
+                Text('Assigned employee: ${s.assigned ?? worker}'),
+                if (profiles[false] != null && s.assigned == worker)
                   Text('Employee contact: ${profiles[false]![3]}')
                 else
                   const Text('Employee contact not provided'),
@@ -357,9 +410,15 @@ class _MarketplaceState extends State<Marketplace> {
                   notifyRole(false, '${s.title}: hours verified');
                 }), child: const Text('Verify hours')),
               if ((employer && s.status == ShiftStatus.applied) ||
-                  (!employer && s.status == ShiftStatus.assigned))
+                  (!employer && s.status == ShiftStatus.assigned && s.assigned == worker))
                 TextButton(onPressed: () => setState(() {
-                  s.status = ShiftStatus.open;
+                  if (employer) {
+                    s.applicants.clear();
+                  } else {
+                    s.applicants.remove(s.assigned);
+                    s.assigned = null;
+                  }
+                  s.status = s.applicants.isEmpty ? ShiftStatus.open : ShiftStatus.applied;
                   notifyRole(!employer, '${s.title}: ${employer ? 'application rejected' : 'shift declined'}');
                 }),
                   child: Text(employer ? 'Reject application' : 'Decline shift')),
@@ -369,4 +428,5 @@ class _MarketplaceState extends State<Marketplace> {
       )),
     ])),
   );
+  }
 }
