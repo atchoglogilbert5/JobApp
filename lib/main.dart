@@ -30,62 +30,82 @@ class Marketplace extends StatefulWidget {
 class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
   final profiles = <bool, List<String>>{};
-  Future<void> editProfile() async {
-    final role = employer;
-    final old = profiles[role] ?? ['', '', '', ''];
-    final fields = List.generate(4, (i) => TextEditingController(text: old[i]));
-    final key = GlobalKey<FormState>();
-    final result = await showDialog<List<String>>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(role ? 'Company profile' : 'Employee profile'),
-      content: Form(key: key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
-        children: List.generate(4, (i) => TextFormField(controller: fields[i],
-          decoration: InputDecoration(labelText: [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'][i]),
-          keyboardType: i == 3 ? TextInputType.phone : TextInputType.text,
-          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-        )),
-      ))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-        FilledButton(onPressed: () {
-          if (key.currentState!.validate()) Navigator.pop(ctx, fields.map((f) => f.text.trim()).toList());
-        }, child: const Text('Save profile'))],
-    ));
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    for (final f in fields) { f.dispose(); }
-    if (mounted && result != null) setState(() => profiles[role] = result);
-  }
   final shifts = <Shift>[];
-  Future<void> addShift([Shift? existing]) async {
-    final initial = existing == null ? ['', '', 'Germany', ''] : [existing.title, existing.location, existing.country, existing.contact];
-    final values = List.generate(4, (i) => TextEditingController(text: initial[i]));
+  final inbox = <bool, List<String>>{false: [], true: []};
+
+  Future<List<String>?> editFields(String title, String submit,
+      List<String> labels, List<String> initial) async {
+    final values = List<String>.of(initial);
     final form = GlobalKey<FormState>();
-    final shift = await showDialog<Shift>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(existing == null ? 'Post a shift' : 'Edit shift'),
-      content: Form(key: form, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
-        children: List.generate(4, (i) => TextFormField(controller: values[i],
-          decoration: InputDecoration(labelText: ['Job title', 'City / location', 'Country', 'Business contact number'][i]),
+    return showDialog<List<String>>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Form(key: form, child: SingleChildScrollView(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(labels.length, (i) => TextFormField(
+          initialValue: initial[i],
+          onChanged: (v) => values[i] = v,
+          decoration: InputDecoration(labelText: labels[i]),
           keyboardType: i == 3 ? TextInputType.phone : TextInputType.text,
           validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
         )),
       ))),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
         FilledButton(onPressed: () {
           if (form.currentState!.validate()) {
-            Navigator.pop(ctx, Shift(values[0].text.trim(), values[1].text.trim(), values[2].text.trim(), values[3].text.trim()));
+            Navigator.pop(ctx, values.map((v) => v.trim()).toList());
           }
-        }, child: Text(existing == null ? 'Post' : 'Save shift'))],
+        }, child: Text(submit)),
+      ],
     ));
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    for (final c in values) { c.dispose(); }
-    if (mounted && shift != null) setState(() {
+  }
+  Future<void> editProfile() async {
+    final role = employer;
+    final result = await editFields(role ? 'Company profile' : 'Employee profile',
+      'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'],
+      profiles[role] ?? ['', '', '', '']);
+    if (mounted && result != null) setState(() => profiles[role] = result);
+  }
+  Future<void> addShift([Shift? existing]) async {
+    final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
+      existing == null ? 'Post' : 'Save shift',
+      ['Job title', 'City / location', 'Country', 'Business contact number'],
+      existing == null ? ['', '', 'Germany', ''] :
+        [existing.title, existing.location, existing.country, existing.contact]);
+    if (mounted && result != null) setState(() {
       if (existing == null) {
-        shifts.add(shift);
+        shifts.add(Shift(result[0], result[1], result[2], result[3]));
       } else {
-        existing.title = shift.title;
-        existing.location = shift.location;
-        existing.country = shift.country;
-        existing.contact = shift.contact;
+        existing.title = result[0];
+        existing.location = result[1];
+        existing.country = result[2];
+        existing.contact = result[3];
       }
     });
+  }
+  void notifyRole(bool role, String message) => inbox[role]!.insert(0, message);
+  void showInbox() {
+    final messages = inbox[employer]!;
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Notifications'),
+      content: messages.isEmpty ? const Text('No notifications yet.') :
+        SizedBox(width: 350, child: ListView(shrinkWrap: true,
+          children: messages.map((m) => ListTile(title: Text(m))).toList())),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+  void showHistory() {
+    final completed = shifts.where((s) => s.status == ShiftStatus.completed).toList();
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Work history'),
+      content: completed.isEmpty ? const Text('No completed shifts yet.') :
+        SizedBox(width: 350, child: ListView(shrinkWrap: true,
+          children: completed.map((s) => ListTile(
+            title: Text(s.title),
+            subtitle: Text('${s.end!.difference(s.start!).inMinutes} minutes • ${s.verified ? 'Hours verified' : 'Awaiting verification'}'),
+          )).toList())),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
   }
   Widget? action(Shift s) {
     String? label;
@@ -106,11 +126,17 @@ class _MarketplaceState extends State<Marketplace> {
       }
     }
     final callback = change;
-    return label == null || callback == null ? null : FilledButton(onPressed: () => setState(callback), child: Text(label));
+    return label == null || callback == null ? null : FilledButton(onPressed: () => setState(() {
+      callback();
+      notifyRole(!employer, '${s.title}: ${s.status.name}');
+    }), child: Text(label));
   }
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('L3+')),
+    appBar: AppBar(title: const Text('L3+'), actions: [
+      if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
+      IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
+    ]),
     floatingActionButton: employer ? FloatingActionButton.extended(onPressed: () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
     body: SafeArea(child: Column(children: [
       const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
@@ -141,15 +167,24 @@ class _MarketplaceState extends State<Marketplace> {
               if (employer && s.status == ShiftStatus.open)
                 Wrap(children: [
                   TextButton(onPressed: () => addShift(s), child: const Text('Edit shift')),
-                  TextButton(onPressed: () => setState(() => s.status = ShiftStatus.cancelled), child: const Text('Cancel shift')),
+                  TextButton(onPressed: () => setState(() {
+                    s.status = ShiftStatus.cancelled;
+                    notifyRole(false, '${s.title}: cancelled');
+                  }), child: const Text('Cancel shift')),
                 ]),
               if (s.status == ShiftStatus.completed)
                 Text(s.verified ? 'Hours verified' : 'Hours awaiting verification'),
               if (employer && s.status == ShiftStatus.completed && !s.verified)
-                TextButton(onPressed: () => setState(() => s.verified = true), child: const Text('Verify hours')),
+                TextButton(onPressed: () => setState(() {
+                  s.verified = true;
+                  notifyRole(false, '${s.title}: hours verified');
+                }), child: const Text('Verify hours')),
               if ((employer && s.status == ShiftStatus.applied) ||
                   (!employer && s.status == ShiftStatus.assigned))
-                TextButton(onPressed: () => setState(() => s.status = ShiftStatus.open),
+                TextButton(onPressed: () => setState(() {
+                  s.status = ShiftStatus.open;
+                  notifyRole(!employer, '${s.title}: ${employer ? 'application rejected' : 'shift declined'}');
+                }),
                   child: Text(employer ? 'Reject application' : 'Decline shift')),
             ],
           )));
