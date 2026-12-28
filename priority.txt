@@ -1,13 +1,14 @@
-firebase_hosting
-firebase_companies
 firebase_employees
 firebase_applications
 registration
 login
-payments
 contracts
 ai_shift_sourcing
+payments
 international
+firebase_shifts
+firebase_hosting
+firebase_companies
 flutter_foundation
 view_shifts
 role_actions
@@ -29,4 +30,3 @@ accept_applicant
 assigned_employees
 verify_hours
 notifications
-firebase_shifts
