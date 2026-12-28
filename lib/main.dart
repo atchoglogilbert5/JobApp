@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'company_store.dart';
+import 'shift_store.dart';
 
 void main() => runApp(const L3App());
 
@@ -18,6 +19,7 @@ enum ShiftStatus { open, applied, assigned, accepted, working, completed, cancel
 class Shift {
   Shift(this.title, this.location, this.country, this.contact, {this.hourlyRateCents});
   String title, location, country, contact;
+  String? documentId;
   int? hourlyRateCents;
   int? get grossEstimateCents {
     final rate = hourlyRateCents;
@@ -43,7 +45,8 @@ int? parseHourlyRate(String value) {
 String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
-  const Marketplace({super.key, this.companyStore, this.employeeStore});
+  const Marketplace({super.key, this.companyStore, this.employeeStore, this.shiftStore});
+  final ShiftStore? shiftStore;
   final EmployeeStore? employeeStore;
   final CompanyStore? companyStore;
   @override
@@ -136,6 +139,7 @@ class _MarketplaceState extends State<Marketplace> {
     }
     if (mounted) setState(() => profiles[role] = result);
   }
+  bool savingShift = false;
   Future<void> addShift([Shift? existing]) async {
     final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
       existing == null ? 'Post' : 'Save shift',
@@ -143,9 +147,25 @@ class _MarketplaceState extends State<Marketplace> {
       existing == null ? ['', '', 'Germany', '', ''] :
         [existing.title, existing.location, existing.country, existing.contact,
           existing.hourlyRateCents == null ? '' : (existing.hourlyRateCents! / 100).toStringAsFixed(2)]);
-    if (mounted && result != null) setState(() {
+    if (!mounted || result == null || savingShift) return;
+    final store = widget.shiftStore;
+    String? id;
+    if (store != null) {
+      setState(() => savingShift = true);
+      try {
+        id = await store.save(result, parseHourlyRate(result[4]), id: existing?.documentId);
+      } catch (_) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Shift could not be saved.')));
+        return;
+      } finally {
+        if (mounted) setState(() => savingShift = false);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
       if (existing == null) {
-        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4])));
+        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4]))..documentId = id);
       } else {
         existing.title = result[0];
         existing.location = result[1];
@@ -227,7 +247,7 @@ class _MarketplaceState extends State<Marketplace> {
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
       IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
     ]),
-    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
+    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: savingShift ? null : () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
     body: SafeArea(child: Column(children: [
       const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
       SegmentedButton<bool>(segments: const [
@@ -263,7 +283,7 @@ class _MarketplaceState extends State<Marketplace> {
               if (action(s) != null) action(s)!,
               if (employer && s.status == ShiftStatus.open)
                 Wrap(children: [
-                  TextButton(onPressed: () => addShift(s), child: const Text('Edit shift')),
+                  TextButton(onPressed: savingShift ? null : () => addShift(s), child: const Text('Edit shift')),
                   TextButton(onPressed: () => setState(() {
                     s.status = ShiftStatus.cancelled;
                     notifyRole(false, '${s.title}: cancelled');
