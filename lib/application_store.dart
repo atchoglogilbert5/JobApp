@@ -1,0 +1,35 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApplicationStore {
+  ApplicationStore(this.client, this.employee, this.token);
+  final http.Client client;
+  final String employee;
+  final Future<String> Function() token;
+
+  Future<void> apply(String project, String company, String shift) async {
+    for (final part in [project, company, shift, employee]) {
+      if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(part))
+        throw ArgumentError('Invalid application path');
+    }
+    final auth = await token();
+    if (auth.trim().isEmpty) throw StateError('Sign in required');
+    final response = await client.post(
+        Uri.https(
+            'firestore.googleapis.com',
+            '/v1/projects/$project/databases/(default)/documents/companies/$company/shifts/$shift/applications',
+            {
+              'documentId': employee
+            }),
+        headers: {
+          'Authorization': 'Bearer $auth',
+          'Content-Type': 'application/json'
+        },
+        body: jsonEncode({
+          'fields': {
+            'status': {'stringValue': 'applied'}
+          }
+        }));
+    if (response.statusCode != 200) throw StateError('Application not saved');
+  }
+}

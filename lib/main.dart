@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'company_store.dart';
 import 'shift_store.dart';
+import 'application_store.dart';
 
 void main() => runApp(const L3App());
 
@@ -45,7 +46,8 @@ int? parseHourlyRate(String value) {
 String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
-  const Marketplace({super.key, this.companyStore, this.employeeStore, this.shiftStore});
+  const Marketplace({super.key, this.companyStore, this.employeeStore, this.shiftStore, this.applicationStore});
+  final ApplicationStore? applicationStore;
   final ShiftStore? shiftStore;
   final EmployeeStore? employeeStore;
   final CompanyStore? companyStore;
@@ -216,6 +218,34 @@ class _MarketplaceState extends State<Marketplace> {
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
     ));
   }
+  final applying = <Shift>{};
+
+  Future<void> submitApplication(Shift s) async {
+    final store = widget.applicationStore;
+    final source = widget.shiftStore;
+    final id = s.documentId;
+    if (store == null || source == null || id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This shift is not available online.')));
+      return;
+    }
+    if (applying.contains(s) || s.status != ShiftStatus.open) return;
+    setState(() => applying.add(s));
+    try {
+      await store.apply(source.project, source.owner, id);
+      if (!mounted || s.status != ShiftStatus.open) return;
+      setState(() {
+        s.status = ShiftStatus.applied;
+        notifyRole(true, '${s.title}: applied');
+      });
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not confirm your application.')));
+    } finally {
+      if (mounted) setState(() => applying.remove(s));
+    }
+  }
+
   Widget? action(Shift s) {
     String? label;
     VoidCallback? change;
@@ -224,6 +254,12 @@ class _MarketplaceState extends State<Marketplace> {
     } else if (!employer) {
       switch (s.status) {
         case ShiftStatus.open:
+          if (widget.applicationStore != null) {
+            return FilledButton(
+              onPressed: applying.contains(s) ? null : () => submitApplication(s),
+              child: Text(applying.contains(s) ? 'Applying…' : 'Apply'),
+            );
+          }
           label = 'Apply'; change = () => s.status = ShiftStatus.applied; break;
         case ShiftStatus.assigned:
           label = 'Accept shift'; change = () => s.status = ShiftStatus.accepted; break;
