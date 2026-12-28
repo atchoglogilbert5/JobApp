@@ -1,20 +1,32 @@
-# L3+ Monitor in Flutter (draft, not built)
+# L3+ Development Monitor, Flutter port (not compiled yet)
 
-Status: written, not compiled, not run. Needs the Flutter SDK and Windows desktop support on the PC.
+Port of the WinForms monitor in `tools/L3-Monitor`. The C# files are unchanged.
 
-Included
-- Reads l3pl/features.json and shows four groups: Still to do, Implementing, Testing, Finished.
-- Shows "N of M finished" and a single Pause / Continue development button (creates or deletes l3pl/.git/l3-paused).
-- Shows Developing or Idle from the existing codex-loop.lock folder.
-- Refreshes every 20 seconds.
+## Files
+- `lib/core.dart`: paths, process runner, tracker model, date formats.
+- `lib/monitor.dart`: logic from Monitor.cs (board, phases, cycle start), Usage.cs (Codex usage and pace), Priority.cs (drag order and GitHub save), Dates.cs (first verified date).
+- `lib/main.dart`: the screen (header, zone tabs, four groups, usage page, buttons).
 
-Not included yet
-- Usage meters and speed controls.
-- Drag-to-reorder priority.
-- Finished dates.
-- Live stage tiles (Syncing features, Developing, Upload and GitHub tests).
-- The "Testing" group is never filled. The mapping in `Feature.group` is a draft and must match Monitor.cs.
+## Same behaviour
+- Four groups: Still to do, Implementing, Testing, Finished. The group rules follow Monitor.cs `Stage()`.
+- Pause/Continue writes or deletes `.git/l3-paused`.
+- Cycle start runs `scripts/codex-loop.sh --start` and writes the `l3-ready-<owner>` file.
+- Usage reads `codex app-server` (rate limits) and keeps `l3-usage-history`.
+- Still to do can be dragged to set priority. The order is saved to GitHub with `gh api`.
 
-To run on Windows (once Flutter is installed):
-  flutter create --platforms=windows .   (in this folder, keeps lib/main.dart and pubspec.yaml)
-  flutter run -d windows
+## Windows and Linux
+- Tool names: `exe()` adds `.exe` on Windows only.
+- Bash: Git Bash on Windows, `bash` on Linux.
+- Python: `PYTHON` environment variable, else the Codex Python on Windows, else `python3`.
+- Project folder: `L3_ROOT` environment variable, else the Monitor.cs search.
+
+## Known differences and gaps
+- Not compiled or run. Needs Flutter SDK, `flutter pub get`, then `flutter run`.
+- No dark-mode-aware colours on the list tiles yet, and the three phase tiles are not drawn (the C# version hides them too).
+- Dart `List.sort` is not guaranteed stable. Ties in the priority order may differ from C# in rare cases.
+- Git worktree `.git` files: path resolution is a best effort.
+- Only the Dev zone has content, as in the C# version.
+
+## Run
+    flutter pub get
+    flutter run -d windows     (or -d linux)
