@@ -6,6 +6,9 @@ firebase_applications
 registration
 login
 payments
+contracts
+ai_shift_sourcing
+international
 flutter_foundation
 view_shifts
 role_actions
@@ -27,6 +30,3 @@ accept_applicant
 assigned_employees
 verify_hours
 notifications
-international
-contracts
-ai_shift_sourcing
