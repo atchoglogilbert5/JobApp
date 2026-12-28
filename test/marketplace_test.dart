@@ -8,7 +8,10 @@ Future<void> fill(WidgetTester tester, List<String> values) async {
   }
 }
 Future<void> tapText(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label).first);
   await tester.tap(find.text(label).first);
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 400));
   await tester.pumpAndSettle();
 }
 void main() {
@@ -55,6 +58,8 @@ void main() {
     await tapText(tester, 'Employer');
     await tapText(tester, 'Assign');
     await tapText(tester, 'Employee');
+    await tapText(tester, 'Accept shift');
+    expect(find.text('Status: accepted'), findsOneWidget);
     await tapText(tester, 'Clock in');
     expect(find.text('Status: working'), findsOneWidget);
     await tapText(tester, 'Clock out');
