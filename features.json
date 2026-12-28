@@ -4,6 +4,31 @@
   "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
   "features": [
     {
+      "id": "bug_2_profile_required",
+      "name": "#bug 2 Require worker profile or login to apply",
+      "group": "Employee",
+      "implementation": "local",
+      "tests": [
+        "Guests must create a worker profile before applying"
+      ],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "notes": "Local worker profile required. No login provider enabled."
+    },
+    {
+      "id": "bug_applicant_names",
+      "group": "Employer",
+      "name": "#bug 1 Missing applicant names in company view",
+      "implementation": "local",
+      "tests": [
+        "Employer sees assigned worker contact and employee sees business contact"
+      ],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "After a worker applies, show their profile name beside Assign and Reject in the employer view for that shift. Check multiple applicants and the deployed version.",
+      "notes": "Local fix. Live hosting verification pending."
+    },
+    {
       "id": "international",
       "group": "Platform",
       "name": "International support",

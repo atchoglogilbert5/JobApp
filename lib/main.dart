@@ -107,7 +107,7 @@ class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
   final profiles = <bool, List<String>>{};
   final shifts = <Shift>[];
-  String get worker => profiles[false]?.first ?? 'Demo employee';
+  String get worker => profiles[false]?.first ?? widget.applicationStore?.employee ?? 'Demo employee';
   List<Shift> get visibleShifts => employer ? shifts.where((s) => !s.sample).toList() : shifts;
   void sampleShifts() {
     if (shifts.any((s) => s.sample)) return;
@@ -370,11 +370,19 @@ class _MarketplaceState extends State<Marketplace> {
     if (employer && s.status == ShiftStatus.applied) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Applicants (${s.applicants.length})'),
-        for (final name in s.applicants) Row(children: [
-          Expanded(child: Text(name)),
-          FilledButton(onPressed: () => setState(() {
-            if (s.assign(name)) notifyRole(false, '${s.title}: assigned');
-          }), child: const Text('Assign')),
+        for (final name in s.applicants) Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name,style:const TextStyle(fontWeight:FontWeight.bold)),
+          Wrap(children:[
+            FilledButton(onPressed: () => setState(() {
+              if (s.assign(name)) notifyRole(false, '${s.title}: assigned');
+            }), child: const Text('Assign')),
+            TextButton(onPressed:()=>setState((){
+              s.applicants.remove(name);
+              if(s.applicants.isEmpty)s.status=ShiftStatus.open;
+              notifyRole(false,'${s.title}: application rejected');
+            }),child:const Text('Reject application')),
+          ]),
         ]),
       ]);
     } else if (!employer) {
@@ -385,6 +393,9 @@ class _MarketplaceState extends State<Marketplace> {
           continue open;
         open:
         case ShiftStatus.open:
+          if (profiles[false] == null && widget.applicationStore == null) {
+            return FilledButton(onPressed:busy.contains(false)?null:editProfile,child:const Text('Apply'));
+          }
           if (widget.applicationStore != null) {
             return FilledButton(
               onPressed: applying.contains(s) ? null : () => submitApplication(s),
@@ -480,19 +491,13 @@ class _MarketplaceState extends State<Marketplace> {
                   s.verified = true;
                   notifyRole(false, '${s.title}: hours verified');
                 }), child: const Text('Verify hours')),
-              if ((employer && s.status == ShiftStatus.applied) ||
-                  (!employer && s.status == ShiftStatus.assigned && s.assigned == worker))
+              if (!employer && s.status == ShiftStatus.assigned && s.assigned == worker)
                 TextButton(onPressed: () => setState(() {
-                  if (employer) {
-                    s.applicants.clear();
-                  } else {
-                    s.applicants.remove(s.assigned);
-                    s.assigned = null;
-                  }
+                  s.applicants.remove(s.assigned);
+                  s.assigned = null;
                   s.status = s.applicants.isEmpty ? ShiftStatus.open : ShiftStatus.applied;
-                  notifyRole(!employer, '${s.title}: ${employer ? 'application rejected' : 'shift declined'}');
-                }),
-                  child: Text(employer ? 'Reject application' : 'Decline shift')),
+                  notifyRole(true, '${s.title}: shift declined');
+                }), child: const Text('Decline shift')),
             ],
           )));
         },

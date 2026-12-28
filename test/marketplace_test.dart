@@ -95,6 +95,8 @@ void main() {
     await tapText(tester, 'Apply');
     await tapText(tester, 'Employer');
     expect(find.text('Employee contact: 012345'), findsNothing);
+    expect(find.text('Demo Worker'), findsOneWidget);
+    expect(find.text('Reject application'), findsOneWidget);
     await tapText(tester, 'Assign');
     expect(find.text('Assigned employee: Demo Worker'), findsOneWidget);
     expect(find.text('Employee contact: 012345'), findsOneWidget);
@@ -109,7 +111,10 @@ void main() {
     await fill(tester, ['Event service', 'Essen', 'Germany', '012345']);
     await tapText(tester, 'Post');
     expect(find.text('Event service'), findsOneWidget);
-    await tapText(tester, 'Employee');
+    await tapText(tester,'Employee');
+    await tapText(tester,'Create profile');
+    await fill(tester,['Kim','Bonn','Germany','123']);
+    await tapText(tester,'Save profile');
     await tapText(tester, 'Apply');
     expect(find.text('Status: applied'), findsOneWidget);
     await tapText(tester, 'Employer');
