@@ -49,6 +49,35 @@ class Shift {
     return (rate * to.difference(from).inSeconds / 3600).round();
   }
   bool verified = false;
+  final signedBy = <bool>{};
+  bool submitted = false;
+  bool paymentReview = false;
+  bool get signed => signedBy.length == 2;
+  bool get upcoming => status == ShiftStatus.assigned || status == ShiftStatus.accepted;
+  bool get agreed => [ShiftStatus.accepted,ShiftStatus.working,ShiftStatus.completed].contains(status);
+  bool sign(bool company) => agreed && signedBy.add(company);
+  final clockSources=<String>[];
+  bool clock(DateTime at,{bool company=false}) {
+    if (status == ShiftStatus.accepted) {
+      start = at;
+      status = ShiftStatus.working;
+    } else if (status == ShiftStatus.working && !at.isBefore(start!)) {
+      end = at;
+      status = ShiftStatus.completed;
+    } else { return false; }
+    clockSources.add(company?'Company':'Worker');
+    return true;
+  }
+  bool submitHours(){
+    if (status != ShiftStatus.completed || end == null || submitted) return false;
+    submitted = true;
+    return true;
+  }
+  bool agree(){
+    if (!submitted || paymentReview) return false;
+    verified = paymentReview = true;
+    return true;
+  }
   ShiftStatus status = ShiftStatus.open;
   DateTime? start, end;
 }
@@ -304,9 +333,38 @@ class _MarketplaceState extends State<Marketplace> {
     }
   }
 
+  void myShifts(){
+    bool signedOnly=false;
+    showDialog<void>(context:context,builder:(ctx)=>StatefulBuilder(builder:(context,refresh){
+      final mine=shifts.where((s)=>s.assigned==worker && (signedOnly?s.signed:s.upcoming));
+      return AlertDialog(
+        title:Wrap(children:[for(final option in [false,true])
+          ChoiceChip(label:Text(option?'Signed':'Upcoming'),selected:signedOnly==option,onSelected:(_)=>refresh(()=>signedOnly=option))]),
+        content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          if(mine.isEmpty)const Text('No matching shifts.'),
+          for(final s in mine) ListTile(title:Text(s.title),subtitle:Text('${s.schedule??"Schedule pending"} • ${s.signedBy.length}/2 signed')),
+        ])),
+        actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))]);
+    }));
+  }
+
+  Widget agreement(Shift s)=>ExpansionTile(
+    tilePadding:EdgeInsets.zero,
+    title:const Text('Shift agreement'),
+    subtitle:Text('Worker: ${s.signedBy.contains(false)?"signed":"pending"} • Company: ${s.signedBy.contains(true)?"signed":"pending"}'),
+    children:[
+      Text('${s.assigned} • ${s.title} • ${s.location} • ${s.schedule??"Schedule to confirm"}'),
+      Text(s.hourlyRateCents==null?'Rate to confirm':'${euro(s.hourlyRateCents!)}/hour gross'),
+      const Text('Demo acknowledgement only'),
+      if(!s.signedBy.contains(employer))TextButton(onPressed:()=>setState((){if(s.sign(employer))notifyRole(!employer,'${s.title}: agreement signed');}),child:Text(employer?'Sign as company':'Sign as worker')),
+    ]);
   Widget? action(Shift s) {
     String? label;
     VoidCallback? change;
+    if (employer && (s.status == ShiftStatus.accepted || s.status==ShiftStatus.working)) {
+      return FilledButton(onPressed:()=>setState((){if(s.clock(DateTime.now(),company:true))notifyRole(false,'${s.title}: ${s.status.name}');}),
+        child:Text(s.status==ShiftStatus.accepted?'Clock worker in':'Clock worker out'));
+    }
     if (employer && s.status == ShiftStatus.applied) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Applicants (${s.applicants.length})'),
@@ -335,9 +393,9 @@ class _MarketplaceState extends State<Marketplace> {
         case ShiftStatus.assigned:
           label = 'Accept shift'; change = () => s.status = ShiftStatus.accepted; break;
         case ShiftStatus.accepted:
-          label = 'Clock in'; change = () { s.start = DateTime.now(); s.status = ShiftStatus.working; }; break;
+          label = 'Clock in'; change = () { s.clock(DateTime.now()); }; break;
         case ShiftStatus.working:
-          label = 'Clock out'; change = () { s.end = DateTime.now(); s.status = ShiftStatus.completed; }; break;
+          label = 'Clock out'; change = () { s.clock(DateTime.now()); }; break;
         default: break;
       }
     }
@@ -352,6 +410,7 @@ class _MarketplaceState extends State<Marketplace> {
     final shown = visibleShifts;
     return Scaffold(
     appBar: AppBar(title: const Text('L3+'), actions: [
+      if (!employer) IconButton(tooltip:'My shifts',onPressed:myShifts,icon:const Icon(Icons.event_available)),
       if (!employer) IconButton(tooltip: 'Earnings', onPressed: showEarnings, icon: const Icon(Icons.payments_outlined)),
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
       IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
@@ -402,6 +461,13 @@ class _MarketplaceState extends State<Marketplace> {
                     notifyRole(false, '${s.title}: cancelled');
                   }), child: const Text('Cancel shift')),
                 ]),
+              if (s.agreed && (employer || s.assigned==worker)) agreement(s),
+              if(s.status==ShiftStatus.completed && !employer && s.assigned==worker && !s.submitted)
+                TextButton(onPressed:()=>setState((){if(s.submitHours())notifyRole(true,'${s.title}: hours submitted');}),child:const Text('Submit hours')),
+              if(s.end!=null && (employer || s.assigned==worker))Text('${s.submitted?"Hours submitted":"Time worked"} • ${s.end!.difference(s.start!)} • ${s.clockSources.join(" → ")}'),
+              if(employer && s.submitted && !s.paymentReview)
+                FilledButton(onPressed:()=>setState((){if(s.agree())notifyRole(false,'${s.title}: hours agreed');}),child:const Text('Agree and pay')),
+              if(s.paymentReview)Text('Payment review • ${s.grossEstimateCents==null?"Rate needed":euro(s.grossEstimateCents!)} • No money sent'),
               if (s.status == ShiftStatus.completed)
                 Text(s.verified ? 'Hours verified' : 'Hours awaiting verification'),
               if (employer && s.status == ShiftStatus.completed && !s.verified)
