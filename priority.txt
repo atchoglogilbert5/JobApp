@@ -1,7 +1,6 @@
 firebase_hosting
 firebase_companies
 firebase_employees
-firebase_shifts
 firebase_applications
 registration
 login
@@ -30,3 +29,4 @@ accept_applicant
 assigned_employees
 verify_hours
 notifications
+firebase_shifts
