@@ -75,7 +75,9 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Firestore reads and writes tested with simulated responses. Live sign-in, project and permissions still required."
+      "notes": "Firestore reads and writes tested with simulated responses. Live sign-in, project and permissions still required.",
+      "task": "Implement Firebase database – companies in Frankfurt without email/password sign-in.",
+      "queue": "ready"
     },
     {
       "id": "firebase_employees",
@@ -95,7 +97,9 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Simulated Firestore requests only. Live sign-in, project and permissions still required."
+      "notes": "Simulated Firestore requests only. Live sign-in, project and permissions still required.",
+      "task": "Implement Firebase database – employees in Frankfurt without email/password sign-in.",
+      "queue": "ready"
     },
     {
       "id": "firebase_shifts",
@@ -115,7 +119,9 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Create and edit tested with simulated Firestore responses. Reading, status changes, and live Firebase are pending."
+      "notes": "Create and edit tested with simulated Firestore responses. Reading, status changes, and live Firebase are pending.",
+      "task": "Implement Firebase database – shifts in Frankfurt without email/password sign-in.",
+      "queue": "ready"
     },
     {
       "id": "firebase_applications",
@@ -136,7 +142,9 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Optional application submission with simulated Firestore responses. Live accounts, application retrieval and employer decisions remain pending."
+      "notes": "Optional application submission with simulated Firestore responses. Live accounts, application retrieval and employer decisions remain pending.",
+      "task": "Implement Firebase database – applications in Frankfurt without email/password sign-in.",
+      "queue": "ready"
     },
     {
       "id": "registration",
@@ -516,7 +524,12 @@
       "implementation": "not_implemented",
       "tests": [],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "task": "Add Agree and pay after the employer receives submitted hours. Show the approved hours and gross calculation. Stop at a review screen. Never transfer money, collect payment data or claim paid.",
+      "requires": [
+        "submit_hours"
+      ],
+      "queue": "ready"
     },
     {
       "id": "contracts",
@@ -526,7 +539,12 @@
       "tests": [],
       "test_status": "not_tested",
       "test_evidence": null,
-      "provisional": true
+      "provisional": false,
+      "task": "After acceptance show a local shift agreement with terms and separate worker and company acknowledgements. Both roles can see the signature status. No legal claims or real signature service.",
+      "requires": [
+        "single_assignment"
+      ],
+      "queue": "ready"
     },
     {
       "id": "ai_shift_sourcing",
@@ -537,6 +555,146 @@
       "test_status": "not_tested",
       "test_evidence": null,
       "provisional": true
+    },
+    {
+      "id": "company_profile_form",
+      "name": "Company profile form and editing",
+      "group": "Marketplace",
+      "implementation": "local",
+      "tests": [
+        "Company form validates and edits extended contact details",
+        "Extended company details survive a Firestore round trip"
+      ],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Extend the existing Employer profile form. Keep name, city, country and phone, add street address, contact person and contact email with validation. Preserve old profiles, tests and employee fields. Save and reload via existing company store and local demo. No sign-in. Test creation, errors and editing.",
+      "requires": [],
+      "notes": "Local form and simulated Firestore tests. Live profile storage remains separate."
+    },
+    {
+      "id": "worker_profile_form",
+      "name": "Worker profile creation and editing",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Improve the existing employee form for creating, viewing and editing a worker profile. Validate fields. Preserve previous records. No login.",
+      "requires": [],
+      "queue": "ready"
+    },
+    {
+      "id": "direct_shift_post",
+      "name": "Direct employer shift form",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Keep Post shift directly accessible from Employer. Add scheduled date and start and end times with validation, retain optional pay and existing form behavior.",
+      "requires": [
+        "company_profile_form"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "mock_shifts",
+      "name": "Browse sample shifts",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Add a one-click option to load clearly labelled fictional local shifts with schedules and rates, no duplicates or remote writes. Preserve the empty state and let workers apply.",
+      "requires": [
+        "direct_shift_post"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "my_company_shifts",
+      "name": "My company shifts",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Group shifts by company. Show employers only their own posted shifts and status. Preserve worker browsing.",
+      "requires": [
+        "direct_shift_post"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "shift_applicants",
+      "name": "Applicants per shift",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Allow distinct demo worker profiles to apply once per shift. Show the owning employer the applicants for each shift. Keep other applicants private.",
+      "requires": [
+        "worker_profile_form",
+        "my_company_shifts"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "single_assignment",
+      "name": "One worker per shift",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Let the employer choose exactly one applicant for each shift. Prevent a second acceptance. Test the one-winner rule, rejection and decline.",
+      "requires": [
+        "shift_applicants"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "upcoming_signed",
+      "name": "Upcoming and signed shifts",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Give workers filters for upcoming shifts and signed agreements, with dates and signature status.",
+      "requires": [
+        "contracts"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "company_clock",
+      "name": "Company time tracking",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Let employers clock the assigned worker in and out. Preserve worker clock in/out. Track source and prevent duplicate or invalid times.",
+      "requires": [
+        "single_assignment"
+      ],
+      "queue": "ready"
+    },
+    {
+      "id": "submit_hours",
+      "name": "Submit hours for approval",
+      "group": "Marketplace",
+      "implementation": "not_implemented",
+      "tests": [],
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "task": "Let the worker review and submit worked hours. Show the exact submitted duration to the owning company.",
+      "requires": [
+        "company_clock"
+      ],
+      "queue": "ready"
     }
   ],
   "maintenance_tests": [
