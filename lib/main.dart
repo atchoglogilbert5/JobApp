@@ -122,6 +122,10 @@ class _MarketplaceState extends State<Marketplace> {
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
               if (action(s) != null) action(s)!,
+              if ((employer && s.status == ShiftStatus.applied) ||
+                  (!employer && s.status == ShiftStatus.assigned))
+                TextButton(onPressed: () => setState(() => s.status = ShiftStatus.open),
+                  child: Text(employer ? 'Reject application' : 'Decline shift')),
             ],
           )));
         },
