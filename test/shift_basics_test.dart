@@ -3,6 +3,14 @@ import 'package:l3pl/main.dart';
 import 'marketplace_test.dart' show fill, tapText;
 
 void main() {
+  testWidgets('Guests must create a worker profile before applying',(t)async{
+    await t.pumpWidget(const L3App());
+    await tapText(t,'Load sample shifts');
+    await tapText(t,'Apply');
+    expect(find.text('Save profile'),findsOneWidget);
+    expect(find.text('Status: applied'),findsNothing);
+  });
+
   Future<void> post(WidgetTester t) async {
     await t.pumpWidget(const L3App());
     await tapText(t, 'Employer');
@@ -18,6 +26,9 @@ void main() {
   testWidgets('Workers can load and apply for sample shifts', (t) async {
     await t.pumpWidget(const L3App());
     await tapText(t, 'Load sample shifts');
+    await tapText(t,'Create profile');
+    await fill(t,['Kim','Bonn','Germany','123']);
+    await tapText(t,'Save profile');
     await tapText(t, 'Apply');
     expect(find.text('Status: applied'), findsOneWidget);
   });
@@ -32,10 +43,13 @@ void main() {
   testWidgets('Employer sees applicants for the selected shift', (t) async {
     await post(t);
     await tapText(t, 'Employee');
+    await tapText(t,'Create profile');
+    await fill(t,['Kim','Bonn','Germany','123']);
+    await tapText(t,'Save profile');
     await tapText(t, 'Apply');
     await tapText(t, 'Employer');
     expect(find.text('Applicants (1)'), findsOneWidget);
-    expect(find.text('Demo employee'), findsOneWidget);
+    expect(find.text('Kim'), findsOneWidget);
   });
   test('Only one applicant can be assigned per shift', () {
     final s = Shift('Baker', 'Bonn', 'Germany', '000');
