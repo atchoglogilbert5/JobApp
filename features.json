@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Local prototype; passed tests do not establish production readiness.",
-  "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
+  "source": "Run 07: partial local Auth emulator adapter and test mapping; CI owns test evidence.",
   "features": [
     {
       "id": "international",
@@ -37,7 +37,7 @@
       "tests": [],
       "test_status": "not_tested",
       "test_evidence": null,
-      "notes": "Flutter web entry point and Firebase Hosting configuration added. CI web build planned; no deployed Firebase site or production smoke test."
+      "notes": "Flutter web build and Hosting configuration checks passed in CI run 52321682060; live hosting not deployed or verified."
     },
     {
       "id": "firebase_companies",
@@ -79,19 +79,31 @@
       "id": "registration",
       "group": "All",
       "name": "Firebase Auth — registration",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Auth emulator registration uses loopback endpoint and returns session",
+        "Auth emulator sanitizes authentication failures",
+        "Auth emulator rejects malformed session and invalid input"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Local-only Auth REST adapter, mock HTTP tests pending. No UI, production project, actual emulator run, or live authentication verified."
     },
     {
       "id": "login",
       "group": "All",
       "name": "Firebase Auth — login",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Auth emulator login uses password endpoint",
+        "Auth emulator sanitizes authentication failures",
+        "Auth emulator rejects malformed session and invalid input"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Local-only Auth REST adapter, mock HTTP tests pending. No UI, production project, actual emulator run, or live authentication verified."
     },
     {
       "id": "view_shifts",
