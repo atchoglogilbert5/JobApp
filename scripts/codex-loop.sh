@@ -1,48 +1,47 @@
 #!/usr/bin/env bash
-set -u
-cd "$(git rev-parse --show-toplevel)" || exit 1
-command -v codex >/dev/null && command -v gh >/dev/null && command -v python3 >/dev/null && command -v flutter >/dev/null || { echo "Install codex, gh, python3 and flutter first"; exit 1; }
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
 unset OPENAI_API_KEY CODEX_API_KEY
-codex login status || exit 1
-gh auth status || exit 1
-lock="$(git rev-parse --absolute-git-dir)/codex-loop.lock"
-mkdir "$lock" || { echo "Loop already running (or stale lock)"; exit 1; }
-trap 'rmdir "$lock"' EXIT
-trap 'exit 130' INT TERM
+lock="$(git rev-parse --git-common-dir)/codex-loop.lock"
+case "${1:-}" in
+  --finish)
+    test "$(cat "$lock/owner")" = "${2:?owner required}"
+    date +%s > "$lock/../codex-last"
+    rm "$lock/owner"; rmdir "$lock"; exit ;;
+  --start|--once|"") ;;
+  *) exit 2 ;;
+esac
+mkdir "$lock" || { echo "Cycle already active"; exit 1; }
+trap 'rm -f "$lock/owner"; rmdir "$lock"' EXIT
+owner="$(date +%s)-$$"
+echo "$owner" > "$lock/owner"
+cycle() {
+  git status --short
+  git fetch origin main
+  gh run list -w flutter.yml -b main -L 1 --json databaseId,headSha,status,conclusion
+  gh pr list --base main --json number,headRefName,headRefOid,mergeStateStatus
+  git show origin/main:features.json | "${PYTHON:-python3}" -c '
+import json,sys
+rows=json.load(sys.stdin)["features"]
+order=["registration","login","firebase_companies","firebase_employees","firebase_shifts","firebase_applications"]
+for r in sorted(rows,key=lambda x:(x["test_status"]!="failed",x["implementation"]=="partial",order.index(x["id"]) if x["id"] in order else 99)):
+ if r.get("provisional") or r["implementation"]=="paused": continue
+ if r["test_status"]=="failed" or r["implementation"] in ("partial","not_implemented") or (r["implementation"]=="local" and r["test_status"]!="passed"):
+  print(r["id"],r["implementation"],r["test_status"],r.get("notes",""))
+'
+}
+if [[ ${1:-} == --start ]]; then
+  last=$(cat "$lock/../codex-last" 2>/dev/null || echo 0)
+  if (( $(date +%s) - last < 300 )); then echo "Cooling down"; exit; fi
+  cycle
+  echo "OWNER $owner"
+  trap - EXIT
+  exit
+fi
+codex login status 2>&1 | grep -qi 'using ChatGPT'
 while true; do
-  (
-    set -e
-    test -z "$(git status --porcelain)" || { echo "Dirty checkout; resolve before continuing"; exit 1; }
-    git switch main
-    git pull --ff-only origin main
-    # Do not generate duplicate work while a previous proposal awaits review.
-    pending=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("ai/local-"))] | length')
-    if [ "$pending" != 0 ]; then echo "Awaiting review"; exit 0; fi
-    feature=$(python3 - <<'PY'
-import json
-rows=json.load(open("features.json"))["features"]
-eligible=[r for r in rows if not r.get("provisional") and r["implementation"]!="paused" and (r["implementation"]!="local" or r["test_status"]!="passed") and not r["id"].startswith("firebase_") and r["id"] not in ("registration","login","payments")]
-eligible.sort(key=lambda r:r["test_status"]!="failed")
-print(eligible[0]["id"] if eligible else "")
-PY
-)
-    if [ -z "$feature" ]; then echo "No eligible work; waiting"; exit 0; fi
-    branch="ai/local-$feature-$(date +%s)"
-    git switch -c "$branch"
-    codex exec --sandbox workspace-write -c model_reasoning_effort=low "Read AGENTS.md and features.json. Work only on feature ID $feature. Fix failing tests if relevant. Add targeted tests. Do not modify automation, credentials, deployment or CI evidence. Do not commit or push. Stop if blocked."
-    flutter pub get
-    flutter analyze
-    flutter test
-    git diff --exit-code -- .github scripts/codex-loop.sh AGENTS.md
-    test -z "$(git ls-files --others --exclude-standard .github)"
-    git add -A
-    if git diff --cached --quiet; then git switch main; echo "No changes; stopping for review"; exit 2; fi
-    git commit -m "Implement or repair $feature"
-    git push -u origin "$branch"
-    gh pr create --base main --head "$branch" --title "AI: $feature" --body "Local Flutter analysis and tests passed. Review before merging. CI owns feature test evidence."
-    git switch main
-  )
-  rc=$?
-  if [ "$rc" -ne 0 ]; then echo "Loop stopped on error or blocker ($rc). Inspect checkout before restarting."; exit "$rc"; fi
+  cycle
+  codex exec --sandbox workspace-write -c model_reasoning_effort=low "$(cat scripts/cycle.md)"
+  [[ ${1:-} != --once ]] || break
   sleep 300
 done
