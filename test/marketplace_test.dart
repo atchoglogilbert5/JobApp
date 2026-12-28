@@ -42,6 +42,17 @@ void main() {
     await tapText(tester, 'Apply');
     expect(find.text('Status: applied'), findsOneWidget);
     await tapText(tester, 'Employer');
+    await tapText(tester, 'Reject application');
+    expect(find.text('Status: open'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    await tapText(tester, 'Apply');
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Assign');
+    await tapText(tester, 'Employee');
+    await tapText(tester, 'Decline shift');
+    expect(find.text('Status: open'), findsOneWidget);
+    await tapText(tester, 'Apply');
+    await tapText(tester, 'Employer');
     await tapText(tester, 'Assign');
     await tapText(tester, 'Employee');
     await tapText(tester, 'Clock in');
