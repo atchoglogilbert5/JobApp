@@ -11,11 +11,12 @@ class L3App extends StatelessWidget {
   );
 }
 
-enum ShiftStatus { open, applied, assigned, working, completed }
+enum ShiftStatus { open, applied, assigned, working, completed, cancelled }
 
 class Shift {
   Shift(this.title, this.location, this.country, this.contact);
-  final String title, location, country, contact;
+  String title, location, country, contact;
+  bool verified = false;
   ShiftStatus status = ShiftStatus.open;
   DateTime? start, end;
 }
@@ -52,11 +53,12 @@ class _MarketplaceState extends State<Marketplace> {
     if (mounted && result != null) setState(() => profiles[role] = result);
   }
   final shifts = <Shift>[];
-  Future<void> addShift() async {
-    final values = List.generate(4, (_) => TextEditingController());
+  Future<void> addShift([Shift? existing]) async {
+    final initial = existing == null ? ['', '', 'Germany', ''] : [existing.title, existing.location, existing.country, existing.contact];
+    final values = List.generate(4, (i) => TextEditingController(text: initial[i]));
     final form = GlobalKey<FormState>();
     final shift = await showDialog<Shift>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Post a shift'),
+      title: Text(existing == null ? 'Post a shift' : 'Edit shift'),
       content: Form(key: form, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
         children: List.generate(4, (i) => TextFormField(controller: values[i],
           decoration: InputDecoration(labelText: ['Job title', 'City / location', 'Country', 'Business contact number'][i]),
@@ -69,10 +71,19 @@ class _MarketplaceState extends State<Marketplace> {
           if (form.currentState!.validate()) {
             Navigator.pop(ctx, Shift(values[0].text.trim(), values[1].text.trim(), values[2].text.trim(), values[3].text.trim()));
           }
-        }, child: const Text('Post'))],
+        }, child: Text(existing == null ? 'Post' : 'Save shift'))],
     ));
     for (final c in values) { c.dispose(); }
-    if (mounted && shift != null) setState(() => shifts.add(shift));
+    if (mounted && shift != null) setState(() {
+      if (existing == null) {
+        shifts.add(shift);
+      } else {
+        existing.title = shift.title;
+        existing.location = shift.location;
+        existing.country = shift.country;
+        existing.contact = shift.contact;
+      }
+    });
   }
   Widget? action(Shift s) {
     String? label;
@@ -96,7 +107,7 @@ class _MarketplaceState extends State<Marketplace> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('L3+')),
-    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: addShift, icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
+    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
     body: SafeArea(child: Column(children: [
       const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
       SegmentedButton<bool>(segments: const [
@@ -122,6 +133,15 @@ class _MarketplaceState extends State<Marketplace> {
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
               if (action(s) != null) action(s)!,
+              if (employer && s.status == ShiftStatus.open)
+                Wrap(children: [
+                  TextButton(onPressed: () => addShift(s), child: const Text('Edit shift')),
+                  TextButton(onPressed: () => setState(() => s.status = ShiftStatus.cancelled), child: const Text('Cancel shift')),
+                ]),
+              if (s.status == ShiftStatus.completed)
+                Text(s.verified ? 'Hours verified' : 'Hours awaiting verification'),
+              if (employer && s.status == ShiftStatus.completed && !s.verified)
+                TextButton(onPressed: () => setState(() => s.verified = true), child: const Text('Verify hours')),
               if ((employer && s.status == ShiftStatus.applied) ||
                   (!employer && s.status == ShiftStatus.assigned))
                 TextButton(onPressed: () => setState(() => s.status = ShiftStatus.open),
