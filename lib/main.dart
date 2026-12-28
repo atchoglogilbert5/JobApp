@@ -11,7 +11,7 @@ class L3App extends StatelessWidget {
   );
 }
 
-enum ShiftStatus { open, applied, assigned, working, completed, cancelled }
+enum ShiftStatus { open, applied, assigned, accepted, working, completed, cancelled }
 
 class Shift {
   Shift(this.title, this.location, this.country, this.contact);
@@ -49,6 +49,7 @@ class _MarketplaceState extends State<Marketplace> {
           if (key.currentState!.validate()) Navigator.pop(ctx, fields.map((f) => f.text.trim()).toList());
         }, child: const Text('Save profile'))],
     ));
+    await Future<void>.delayed(const Duration(milliseconds: 350));
     for (final f in fields) { f.dispose(); }
     if (mounted && result != null) setState(() => profiles[role] = result);
   }
@@ -73,6 +74,7 @@ class _MarketplaceState extends State<Marketplace> {
           }
         }, child: Text(existing == null ? 'Post' : 'Save shift'))],
     ));
+    await Future<void>.delayed(const Duration(milliseconds: 350));
     for (final c in values) { c.dispose(); }
     if (mounted && shift != null) setState(() {
       if (existing == null) {
@@ -95,6 +97,8 @@ class _MarketplaceState extends State<Marketplace> {
         case ShiftStatus.open:
           label = 'Apply'; change = () => s.status = ShiftStatus.applied; break;
         case ShiftStatus.assigned:
+          label = 'Accept shift'; change = () => s.status = ShiftStatus.accepted; break;
+        case ShiftStatus.accepted:
           label = 'Clock in'; change = () { s.start = DateTime.now(); s.status = ShiftStatus.working; }; break;
         case ShiftStatus.working:
           label = 'Clock out'; change = () { s.end = DateTime.now(); s.status = ShiftStatus.completed; }; break;
@@ -130,6 +134,7 @@ class _MarketplaceState extends State<Marketplace> {
               Text('${s.location}, ${s.country}'),
               Text('Contact: ${s.contact}'),
               Text('Status: ${s.status.name}'),
+              if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) Text('Assigned employee: ${profiles[false]?[0] ?? "Demo employee"}'),
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
               if (action(s) != null) action(s)!,
