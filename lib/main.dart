@@ -28,6 +28,29 @@ class Marketplace extends StatefulWidget {
 
 class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
+  final profiles = <bool, List<String>>{};
+  Future<void> editProfile() async {
+    final role = employer;
+    final old = profiles[role] ?? ['', '', '', ''];
+    final fields = List.generate(4, (i) => TextEditingController(text: old[i]));
+    final key = GlobalKey<FormState>();
+    final result = await showDialog<List<String>>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(role ? 'Company profile' : 'Employee profile'),
+      content: Form(key: key, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
+        children: List.generate(4, (i) => TextFormField(controller: fields[i],
+          decoration: InputDecoration(labelText: [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'][i]),
+          keyboardType: i == 3 ? TextInputType.phone : TextInputType.text,
+          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+        )),
+      ))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () {
+          if (key.currentState!.validate()) Navigator.pop(ctx, fields.map((f) => f.text.trim()).toList());
+        }, child: const Text('Save profile'))],
+    ));
+    for (final f in fields) { f.dispose(); }
+    if (mounted && result != null) setState(() => profiles[role] = result);
+  }
   final shifts = <Shift>[];
   Future<void> addShift() async {
     final values = List.generate(4, (_) => TextEditingController());
@@ -80,6 +103,13 @@ class _MarketplaceState extends State<Marketplace> {
         ButtonSegment(value: false, label: Text('Employee'), icon: Icon(Icons.person)),
         ButtonSegment(value: true, label: Text('Employer'), icon: Icon(Icons.business)),
       ], selected: {employer}, onSelectionChanged: (v) => setState(() => employer = v.first)),
+      ListTile(
+        leading: Icon(employer ? Icons.business : Icons.person),
+        title: Text(profiles[employer]?[0] ?? 'Create profile'),
+        subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).join(' • ')),
+        trailing: const Icon(Icons.edit),
+        onTap: editProfile,
+      ),
       Expanded(child: shifts.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
         padding: const EdgeInsets.all(16), itemCount: shifts.length, itemBuilder: (context, i) {
           final s = shifts[i];
