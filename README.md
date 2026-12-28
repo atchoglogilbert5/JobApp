@@ -13,13 +13,13 @@ flutter run -d chrome
 
 For Android or iOS, generate the relevant platform scaffolding locally.
 
-## Build for Firebase Hosting (no deployment)
+## Firebase Hosting
 
 ```sh
 flutter build web
 ```
 
-The committed `firebase.json` serves the generated `build/web` directory and supports single-page app routes. GitHub CI checks the web build. A Firebase project must be selected and a deployment explicitly authorized before hosting publicly. No Firebase credentials or project ID are committed.
+The committed `firebase.json` serves the generated `build/web` directory and supports single-page app routes. GitHub CI checks the web build. The [live demo](https://l3pl-marketplace-7c924.web.app) uses local prototype data. Run `node test/verify-hosting.cjs https://l3pl-marketplace-7c924.web.app` to check HTTP serving. Deployment requires separate authorization.
 
 References: [Flutter web builds](https://docs.flutter.dev/deployment/web), [Firebase Hosting configuration](https://firebase.google.com/docs/hosting/full-config).
 
