@@ -14,12 +14,31 @@ class L3App extends StatelessWidget {
 enum ShiftStatus { open, applied, assigned, accepted, working, completed, cancelled }
 
 class Shift {
-  Shift(this.title, this.location, this.country, this.contact);
+  Shift(this.title, this.location, this.country, this.contact, {this.hourlyRateCents});
   String title, location, country, contact;
+  int? hourlyRateCents;
+  int? get grossEstimateCents {
+    final rate = hourlyRateCents;
+    final from = start;
+    final to = end;
+    if (rate == null || from == null || to == null || to.isBefore(from)) return null;
+    return (rate * to.difference(from).inSeconds / 3600).round();
+  }
   bool verified = false;
   ShiftStatus status = ShiftStatus.open;
   DateTime? start, end;
 }
+
+int? parseHourlyRate(String value) {
+  final normalized = value.trim().replaceAll(',', '.');
+  if (!RegExp(r'^\d{1,5}(\.\d{1,2})?$').hasMatch(normalized)) return null;
+  final parts = normalized.split('.');
+  final cents = int.parse(parts.first) * 100 +
+      (parts.length == 2 ? int.parse(parts.last.padRight(2, '0')) : 0);
+  return cents > 0 ? cents : null;
+}
+
+String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
   const Marketplace({super.key});
@@ -45,8 +64,15 @@ class _MarketplaceState extends State<Marketplace> {
           initialValue: initial[i],
           onChanged: (v) => values[i] = v,
           decoration: InputDecoration(labelText: labels[i]),
-          keyboardType: i == 3 ? TextInputType.phone : TextInputType.text,
-          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+          keyboardType: i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
+            (i == 3 ? TextInputType.phone : TextInputType.text),
+          validator: (v) {
+            if (i == 4) {
+              return v == null || v.trim().isEmpty || parseHourlyRate(v) != null
+                  ? null : 'Enter a positive hourly rate (max 2 decimals)';
+            }
+            return v == null || v.trim().isEmpty ? 'Required' : null;
+          },
         )),
       ))),
       actions: [
@@ -69,17 +95,19 @@ class _MarketplaceState extends State<Marketplace> {
   Future<void> addShift([Shift? existing]) async {
     final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
       existing == null ? 'Post' : 'Save shift',
-      ['Job title', 'City / location', 'Country', 'Business contact number'],
-      existing == null ? ['', '', 'Germany', ''] :
-        [existing.title, existing.location, existing.country, existing.contact]);
+      ['Job title', 'City / location', 'Country', 'Business contact number', 'Gross EUR/hour (optional)'],
+      existing == null ? ['', '', 'Germany', '', ''] :
+        [existing.title, existing.location, existing.country, existing.contact,
+          existing.hourlyRateCents == null ? '' : (existing.hourlyRateCents! / 100).toStringAsFixed(2)]);
     if (mounted && result != null) setState(() {
       if (existing == null) {
-        shifts.add(Shift(result[0], result[1], result[2], result[3]));
+        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4])));
       } else {
         existing.title = result[0];
         existing.location = result[1];
         existing.country = result[2];
         existing.contact = result[3];
+        existing.hourlyRateCents = parseHourlyRate(result[4]);
       }
     });
   }
@@ -104,6 +132,23 @@ class _MarketplaceState extends State<Marketplace> {
             title: Text(s.title),
             subtitle: Text('${s.end!.difference(s.start!).inMinutes} minutes • ${s.verified ? 'Hours verified' : 'Awaiting verification'}'),
           )).toList())),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+  void showEarnings() {
+    final completed = shifts.where((s) => s.status == ShiftStatus.completed).toList();
+    final known = completed.where((s) => s.grossEstimateCents != null);
+    final verified = known.where((s) => s.verified).fold<int>(0, (total, s) => total + s.grossEstimateCents!);
+    final pending = known.where((s) => !s.verified).fold<int>(0, (total, s) => total + s.grossEstimateCents!);
+    final missing = completed.length - known.length;
+    showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Earnings'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Verified gross estimate: ${euro(verified)}'),
+        Text('Pending verification: ${euro(pending)}'),
+        if (missing > 0) Text('Shifts without a rate: $missing'),
+        const Text('Demo estimates only; no payments have been made.'),
+      ]),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
     ));
   }
@@ -134,6 +179,7 @@ class _MarketplaceState extends State<Marketplace> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('L3+'), actions: [
+      if (!employer) IconButton(tooltip: 'Earnings', onPressed: showEarnings, icon: const Icon(Icons.payments_outlined)),
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
       IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
     ]),
@@ -159,6 +205,7 @@ class _MarketplaceState extends State<Marketplace> {
               Text(s.title, style: Theme.of(context).textTheme.titleLarge),
               Text('${s.location}, ${s.country}'),
               Text('Contact: ${s.contact}'),
+              if (s.hourlyRateCents != null) Text('Gross rate: ${euro(s.hourlyRateCents!)} / hour'),
               Text('Status: ${s.status.name}'),
               if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) Text('Assigned employee: ${profiles[false]?[0] ?? "Demo employee"}'),
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
