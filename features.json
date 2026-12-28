@@ -34,19 +34,28 @@
       "group": "Platform",
       "name": "Firebase Hosting",
       "implementation": "partial",
-      "tests": [],
+      "tests": [
+        "Hosting serves Flutter routes and revalidates the entry page"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
-      "notes": "Flutter web entry point and Firebase Hosting configuration added. CI web build planned; no deployed Firebase site or production smoke test."
+      "notes": "Flutter web entry point and Firebase Hosting configuration added. CI checks the web build and routing configuration; no deployed Firebase site or production smoke test.",
+      "test_scope": "partial"
     },
     {
       "id": "firebase_companies",
       "group": "Platform",
       "name": "Firebase database – companies",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Company profile round trips through an authenticated document",
+        "Company writes reject missing login and access denial",
+        "Company profile loads in employer mode"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Firestore reads and writes tested with simulated responses. Live sign-in, project and permissions still required."
     },
     {
       "id": "firebase_employees",
