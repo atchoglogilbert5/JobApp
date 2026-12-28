@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Local prototype; passed tests do not establish production readiness.",
-  "source": "Migrated from Run 04 docs/features.md (32 rows), current source, and verified CI #14. Infrastructure rows kept separate. Maintenance tests are documented separately.",
+  "source": "Run 05: added assigned employee contact and targeted profile/contact tests. CI automatically updates test evidence.",
   "features": [
     {
       "id": "international",
@@ -132,11 +132,13 @@
       "id": "contact_details",
       "group": "All",
       "name": "Contact details",
-      "implementation": "partial",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Employer sees assigned worker contact and employee sees business contact"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
-      "notes": "Contact display exists; complete contact functionality is not verified."
+      "notes": "Business contact shown on shift; assigned employee contact shown to employer in local demo only. Pending CI."
     },
     {
       "id": "employee_profile",
@@ -145,18 +147,12 @@
       "implementation": "local",
       "tests": [
         "Employee and company profiles remain separate",
-        "Empty profile is rejected"
+        "Empty profile is rejected",
+        "Existing employee and company profiles can be edited independently"
       ],
-      "test_status": "partial",
-      "test_evidence": {
-        "commit": "b16327195abd05b5c0238b02969f8d09258eab50",
-        "run_id": "52312943035",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312943035",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
-      "test_scope": "partial",
-      "notes": "Creation and validation tested; editing existing profiles not separately verified."
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "notes": "Creation, validation and independent editing in the local demo. New edit test pending CI."
     },
     {
       "id": "apply_shift",
@@ -286,18 +282,12 @@
       "implementation": "local",
       "tests": [
         "Employee and company profiles remain separate",
-        "Empty profile is rejected"
+        "Empty profile is rejected",
+        "Existing employee and company profiles can be edited independently"
       ],
-      "test_status": "partial",
-      "test_evidence": {
-        "commit": "b16327195abd05b5c0238b02969f8d09258eab50",
-        "run_id": "52312943035",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52312943035",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
-      "test_scope": "partial",
-      "notes": "Creation and validation tested; editing existing profiles not separately verified."
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "notes": "Creation, validation and independent editing in the local demo. New edit test pending CI."
     },
     {
       "id": "create_shift",
@@ -389,9 +379,12 @@
       "group": "Employer",
       "name": "View assigned employee",
       "implementation": "local",
-      "tests": [],
+      "tests": [
+        "Employer sees assigned worker contact and employee sees business contact"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "notes": "Assigned employee name and contact shown in local demo; pending CI."
     },
     {
       "id": "verify_hours",
