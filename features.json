@@ -93,10 +93,15 @@
       "id": "firebase_shifts",
       "group": "Platform",
       "name": "Firebase database – shifts",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Shift edits preserve status and reuse the created document",
+        "Denied shift posts return no document"
+      ],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "test_scope": "partial",
+      "notes": "Create and edit tested with simulated Firestore responses. Reading, status changes, and live Firebase are pending."
     },
     {
       "id": "firebase_applications",
