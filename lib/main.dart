@@ -62,20 +62,34 @@ class _MarketplaceState extends State<Marketplace> {
   final inbox = <bool, List<String>>{false: [], true: []};
 
   Future<List<String>?> editFields(String title, String submit,
-      List<String> labels, List<String> initial) async {
+      List<String> labels, List<String> initial, {bool company = false}) async {
     final values = List<String>.of(initial);
+    while (values.length < labels.length) { values.add(''); }
     final form = GlobalKey<FormState>();
     return showDialog<List<String>>(context: context, builder: (ctx) => AlertDialog(
       title: Text(title),
       content: Form(key: form, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(labels.length, (i) => TextFormField(
-          initialValue: initial[i],
+          initialValue: values[i],
           onChanged: (v) => values[i] = v,
           decoration: InputDecoration(labelText: labels[i]),
-          keyboardType: i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
+          keyboardType: company && i == 6 ? TextInputType.emailAddress :
+            !company && i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
             (i == 3 ? TextInputType.phone : TextInputType.text),
           validator: (v) {
+            if (company && i >= 4) {
+              final text = v?.trim() ?? '';
+              if (text.isEmpty) return null;
+              if (i == 6 && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)) {
+                return 'Enter a valid contact email';
+              }
+              return null;
+            }
+            if (company && i == 3 && (!RegExp(r'^\+?[0-9 ()-]+$').hasMatch(v?.trim() ?? '') ||
+                (v ?? '').replaceAll(RegExp(r'\D'), '').length < 3)) {
+              return 'Enter a phone number';
+            }
             if (i == 4) {
               return v == null || v.trim().isEmpty || parseHourlyRate(v) != null
                   ? null : 'Enter a positive hourly rate (max 2 decimals)';
@@ -132,8 +146,9 @@ class _MarketplaceState extends State<Marketplace> {
     final role = employer;
     if (busy.contains(role)) return;
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
-      'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'],
-      profiles[role] ?? ['', '', '', '']);
+      'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number',
+        if (role) ...['Street address (optional)', 'Contact person (optional)', 'Contact email (optional)']],
+      profiles[role] ?? ['', '', '', ''], company: role);
     if (!mounted || result == null) return;
     final store = storeFor(role);
     if (store != null) {
@@ -302,7 +317,7 @@ class _MarketplaceState extends State<Marketplace> {
       ListTile(
         leading: Icon(employer ? Icons.business : Icons.person),
         title: Text(busy.contains(employer) ? 'Updating profile…' : profiles[employer]?[0] ?? 'Create profile'),
-        subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).join(' • ')),
+        subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).where((v) => v.isNotEmpty).join(' • ')),
         trailing: const Icon(Icons.edit),
         onTap: editProfile,
       ),
