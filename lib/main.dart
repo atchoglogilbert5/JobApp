@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const L3App());
+
+class L3App extends StatelessWidget {
+  const L3App({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'L3+', theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+    home: const Marketplace(),
+  );
+}
+
+enum ShiftStatus { open, applied, assigned, working, completed }
+
+class Shift {
+  Shift(this.title, this.location, this.country, this.contact);
+  final String title, location, country, contact;
+  ShiftStatus status = ShiftStatus.open;
+  DateTime? start, end;
+}
+
+class Marketplace extends StatefulWidget {
+  const Marketplace({super.key});
+  @override
+  State<Marketplace> createState() => _MarketplaceState();
+}
+
+class _MarketplaceState extends State<Marketplace> {
+  bool employer = false;
+  final shifts = <Shift>[];
+  Future<void> addShift() async {
+    final values = List.generate(4, (_) => TextEditingController());
+    final form = GlobalKey<FormState>();
+    final shift = await showDialog<Shift>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Post a shift'),
+      content: Form(key: form, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min,
+        children: List.generate(4, (i) => TextFormField(controller: values[i],
+          decoration: InputDecoration(labelText: ['Job title', 'City / location', 'Country', 'Business contact number'][i]),
+          keyboardType: i == 3 ? TextInputType.phone : TextInputType.text,
+          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+        )),
+      ))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () {
+          if (form.currentState!.validate()) {
+            Navigator.pop(ctx, Shift(values[0].text.trim(), values[1].text.trim(), values[2].text.trim(), values[3].text.trim()));
+          }
+        }, child: const Text('Post'))],
+    ));
+    for (final c in values) { c.dispose(); }
+    if (mounted && shift != null) setState(() => shifts.add(shift));
+  }
+  Widget? action(Shift s) {
+    String? label;
+    VoidCallback? change;
+    if (employer && s.status == ShiftStatus.applied) {
+      label = 'Assign'; change = () => s.status = ShiftStatus.assigned;
+    } else if (!employer) {
+      switch (s.status) {
+        case ShiftStatus.open:
+          label = 'Apply'; change = () => s.status = ShiftStatus.applied; break;
+        case ShiftStatus.assigned:
+          label = 'Clock in'; change = () { s.start = DateTime.now(); s.status = ShiftStatus.working; }; break;
+        case ShiftStatus.working:
+          label = 'Clock out'; change = () { s.end = DateTime.now(); s.status = ShiftStatus.completed; }; break;
+        default: break;
+      }
+    }
+    final callback = change;
+    return label == null || callback == null ? null : FilledButton(onPressed: () => setState(callback), child: Text(label));
+  }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('L3+')),
+    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: addShift, icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
+    body: SafeArea(child: Column(children: [
+      const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
+      SegmentedButton<bool>(segments: const [
+        ButtonSegment(value: false, label: Text('Employee'), icon: Icon(Icons.person)),
+        ButtonSegment(value: true, label: Text('Employer'), icon: Icon(Icons.business)),
+      ], selected: {employer}, onSelectionChanged: (v) => setState(() => employer = v.first)),
+      Expanded(child: shifts.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
+        padding: const EdgeInsets.all(16), itemCount: shifts.length, itemBuilder: (context, i) {
+          final s = shifts[i];
+          return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.title, style: Theme.of(context).textTheme.titleLarge),
+              Text('${s.location}, ${s.country}'),
+              Text('Contact: ${s.contact}'),
+              Text('Status: ${s.status.name}'),
+              if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
+              if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
+              if (action(s) != null) action(s)!,
+            ],
+          )));
+        },
+      )),
+    ])),
+  );
+}
