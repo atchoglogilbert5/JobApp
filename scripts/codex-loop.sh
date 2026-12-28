@@ -6,7 +6,6 @@ lock="$(git rev-parse --git-common-dir)/codex-loop.lock"
 case "${1:-}" in
   --finish)
     test "$(cat "$lock/owner")" = "${2:?owner required}"
-    date +%s > "$lock/../codex-last"
     rm "$lock/owner"; rmdir "$lock"; exit ;;
   --start|--once|"") ;;
   *) exit 2 ;;
@@ -31,8 +30,6 @@ for r in sorted(rows,key=lambda x:(x["test_status"]!="failed",x["implementation"
 '
 }
 if [[ ${1:-} == --start ]]; then
-  last=$(cat "$lock/../codex-last" 2>/dev/null || echo 0)
-  if (( $(date +%s) - last < 300 )); then echo "Cooling down"; exit; fi
   cycle
   echo "OWNER $owner"
   trap - EXIT
@@ -41,7 +38,7 @@ fi
 codex login status 2>&1 | grep -qi 'using ChatGPT'
 while true; do
   cycle
-  codex exec --sandbox workspace-write -c model_reasoning_effort=low "$(cat scripts/cycle.md)"
+  codex exec --sandbox workspace-write -c model_reasoning_effort=low "$(cat scripts/cycle.md) End with the exact line CYCLE_COMPLETE only after a successful merge and verified main CI." -o "$lock/../codex-result"
+  grep -qx CYCLE_COMPLETE "$lock/../codex-result" || break
   [[ ${1:-} != --once ]] || break
-  sleep 300
 done
