@@ -21,8 +21,8 @@
     {
       "id": "hosting",
       "technology": "Firebase Hosting",
-      "status": "partial",
-      "notes": "Firebase Hosting configuration for build/web present; no deployment or live project selected."
+      "status": "deployed",
+      "notes": "Flutter demo deployed to https://l3pl-marketplace-7c924.web.app. HTTP serving verified. No live database or authentication."
     },
     {
       "id": "companies_db",

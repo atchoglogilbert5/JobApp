@@ -33,9 +33,10 @@
       "id": "firebase_hosting",
       "group": "Platform",
       "name": "Firebase Hosting",
-      "implementation": "partial",
+      "implementation": "local",
       "tests": [
-        "Hosting serves Flutter routes and revalidates the entry page"
+        "Hosting serves Flutter routes and revalidates the entry page",
+        "Hosting entry point bootstraps Flutter from the site root"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -45,8 +46,14 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Flutter web entry point and Firebase Hosting configuration added. CI checks the web build and routing configuration; no deployed Firebase site or production smoke test.",
-      "test_scope": "partial"
+      "notes": "The Flutter prototype is hosted publicly. GitHub tests check configuration and entry point. The separate live check covers HTTP serving only, not accounts, databases or payments.",
+      "hosting": {
+        "url": "https://l3pl-marketplace-7c924.web.app",
+        "verified_on": "2026-12-28",
+        "source_commit": "34e4ee8f08f54719edc170e774b4b3693bd99932",
+        "check": "node test/verify-hosting.cjs https://l3pl-marketplace-7c924.web.app",
+        "result": "HTTP 200 on /, /shifts/demo, /flutter_bootstrap.js and /main.dart.js with cache revalidation"
+      }
     },
     {
       "id": "firebase_companies",
