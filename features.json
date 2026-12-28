@@ -125,7 +125,8 @@
       "tests": [
         "Employee reads and edits stay in the employee document",
         "Denied employee save keeps the previous profile",
-        "Employee profile refresh retrieves changes"
+        "Employee profile refresh retrieves changes",
+        "Worker can recover a failed profile save and retry"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -136,7 +137,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Employee profile refresh retrieves changes. Simulated responses only. Live Firebase verification pending.",
+      "notes": "Failed saves retain a worker draft for retry in this session. Simulated responses only. Live Firebase verification pending.",
       "task": "Implement Firebase database – employees in Frankfurt without email/password sign-in.",
       "queue": "ready"
     },

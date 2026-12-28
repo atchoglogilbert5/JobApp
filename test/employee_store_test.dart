@@ -8,6 +8,34 @@ import 'package:l3pl/company_store.dart';
 import 'package:l3pl/main.dart';
 
 void main() {
+  testWidgets('Worker can recover a failed profile save and retry', (t) async {
+    var writes = 0;
+    final client = MockClient((request) async {
+      if (request.method == 'GET') return http.Response('{}', 404);
+      return http.Response('{}', ++writes == 1 ? 503 : 200);
+    });
+    await t.pumpWidget(MaterialApp(
+        home: Marketplace(
+            employeeStore:
+                EmployeeStore(client, 'demo', 'worker', () async => 'test'))));
+    await t.pumpAndSettle();
+    Future<void> tap(String label) async {
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Create profile');
+    final fields = find.byType(TextFormField);
+    for (final item in ['Alex', 'Bonn', 'Germany', '123'].asMap().entries) {
+      await t.enterText(fields.at(item.key), item.value);
+    }
+    await tap('Save profile');
+    await tap('Create profile');
+    expect(find.text('Alex'), findsOneWidget);
+    await tap('Save profile');
+    expect(writes, 2);
+    expect(find.text('Alex'), findsOneWidget);
+  });
   testWidgets(
     'Worker profile validates, saves and reloads skills and availability',
     (tester) async {
