@@ -59,6 +59,24 @@ void main() {
     expect(find.text('Status: working'), findsOneWidget);
     await tapText(tester, 'Clock out');
     expect(find.text('Status: completed'), findsOneWidget);
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Verify hours');
+    expect(find.text('Hours verified'), findsOneWidget);
+  });
+  testWidgets('Employer edits and cancels open shift', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tapText(tester, 'Employer');
+    await tapText(tester, 'Post shift');
+    await fill(tester, ['Service', 'Essen', 'Germany', '012345']);
+    await tapText(tester, 'Post');
+    await tapText(tester, 'Edit shift');
+    await fill(tester, ['Kitchen', 'Dortmund', 'Germany', '012345']);
+    await tapText(tester, 'Save shift');
+    expect(find.text('Kitchen'), findsOneWidget);
+    await tapText(tester, 'Cancel shift');
+    expect(find.text('Status: cancelled'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    expect(find.text('Apply'), findsNothing);
   });
   testWidgets('Empty profile is rejected', (tester) async {
     await tester.pumpWidget(const L3App());
