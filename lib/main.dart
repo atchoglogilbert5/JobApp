@@ -107,13 +107,22 @@ class _MarketplaceState extends State<Marketplace> {
   }
 
   Future<void> loadProfile(bool role, ProfileStore store) async {
-    busy.add(role);
+    if (busy.contains(role)) return;
+    setState(() => busy.add(role));
     try {
       final values = await store.load();
       if (mounted && values != null) setState(() => profiles[role] = values);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not load profile.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(role ? 'Could not load company profile.' : 'Could not load profile.'),
+          action: SnackBarAction(label: 'Retry', onPressed: () {
+            if (mounted && storeFor(role) == store && profiles[role] == null) {
+              loadProfile(role, store);
+            }
+          }),
+        ));
+      }
     } finally {
       if (mounted) setState(() => busy.remove(role));
     }

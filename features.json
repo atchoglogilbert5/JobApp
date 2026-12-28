@@ -63,7 +63,8 @@
       "tests": [
         "Company profile round trips through an authenticated document",
         "Company writes reject missing login and access denial",
-        "Company profile loads in employer mode"
+        "Company profile loads in employer mode",
+        "Retry loads the company profile after a failed read"
       ],
       "test_status": "partial",
       "test_evidence": {
