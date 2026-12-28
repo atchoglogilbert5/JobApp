@@ -100,9 +100,30 @@ class _MarketplaceState extends State<Marketplace> {
   @override
   void initState() {
     super.initState();
+    final store = widget.shiftStore;
+    if (store != null) loadShifts(store);
     for (final role in [true, false]) {
       final store = storeFor(role);
       if (store != null) loadProfile(role, store);
+    }
+  }
+
+  Future<void> loadShifts(ShiftStore store) async {
+    try {
+      final rows = await store.loadOpen();
+      if (!mounted || widget.shiftStore != store) return;
+      setState(() {
+        final known = shifts.map((s) => s.documentId).toSet();
+        for (final row in rows) {
+          if (!known.add(row.id)) continue;
+          final d = row.details;
+          shifts.add(Shift(d[0], d[1], d[2], d[3], hourlyRateCents: row.cents)
+            ..documentId = row.id);
+        }
+      });
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load open shifts.')));
     }
   }
 

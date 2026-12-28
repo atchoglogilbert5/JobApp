@@ -96,7 +96,9 @@
       "implementation": "partial",
       "tests": [
         "Shift edits preserve status and reuse the created document",
-        "Denied shift posts return no document"
+        "Denied shift posts return no document",
+        "Open shifts load across pages without duplicates",
+        "Denied shift reads do not return empty results"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -107,7 +109,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Create and edit tested with simulated Firestore responses. Reading, status changes, and live Firebase are pending."
+      "notes": "Create, edit and paginated open shift loading use simulated Firestore responses. Status changes and live Firebase are pending."
     },
     {
       "id": "firebase_applications",
