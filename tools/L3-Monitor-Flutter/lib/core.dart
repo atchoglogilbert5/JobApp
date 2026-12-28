@@ -16,6 +16,9 @@ String findRoot() {
   final base = File(Platform.resolvedExecutable).parent.path;
   final inside = '$base${sep}l3pl';
   if (Directory(inside).existsSync()) return inside;
+  // Built app in its own folder beside l3pl.
+  final beside = '${Directory(base).parent.path}${sep}l3pl';
+  if (Directory(beside).existsSync()) return beside;
   final up = Uri.file('$base$sep').resolve('../../').toFilePath();
   return up.replaceFirst(RegExp(r'[\\/]+$'), '');
 }

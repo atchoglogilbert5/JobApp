@@ -1,0 +1,30 @@
+name: Monitor Windows build
+on:
+  push:
+    paths:
+      - tools/L3-Monitor-Flutter/**
+      - .github/workflows/monitor-windows.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tools/L3-Monitor-Flutter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=windows --project-name l3_monitor .
+      - run: flutter test test/monitor_test.dart
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l3-monitor-windows
+          path: tools/L3-Monitor-Flutter/build/windows/x64/runner/Release
+          if-no-files-found: error

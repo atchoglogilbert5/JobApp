@@ -463,10 +463,13 @@ class Monitor extends ChangeNotifier {
   String bashPath() => Platform.isWindows ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
 
   /// L3_FLUTTER_BIN can name the Flutter bin folder when flutter is not on PATH.
+  /// So can a flutter-bin.txt file next to the app.
   Map<String, String> cycleEnvironment() {
     final env = Map<String, String>.from(Platform.environment);
     env['PYTHON'] = pythonPath();
-    final flutterBin = env['L3_FLUTTER_BIN'];
+    var flutterBin = env['L3_FLUTTER_BIN'];
+    final note = File('${File(Platform.resolvedExecutable).parent.path}${sep}flutter-bin.txt');
+    if (flutterBin == null && note.existsSync()) flutterBin = note.readAsStringSync().trim();
     if (flutterBin != null && flutterBin.isNotEmpty) {
       final key = env.keys.firstWhere((k) => k.toUpperCase() == 'PATH', orElse: () => 'PATH');
       env[key] = '$flutterBin${Platform.isWindows ? ';' : ':'}${env[key] ?? ''}';
