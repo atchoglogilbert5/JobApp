@@ -21,7 +21,8 @@
     {
       "id": "hosting",
       "technology": "Firebase Hosting",
-      "status": "not_implemented"
+      "status": "partial",
+      "notes": "Firebase Hosting configuration for build/web present; no deployment or live project selected."
     },
     {
       "id": "companies_db",
