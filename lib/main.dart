@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'company_store.dart';
+
 void main() => runApp(const L3App());
 
 class L3App extends StatelessWidget {
@@ -41,7 +43,8 @@ int? parseHourlyRate(String value) {
 String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
-  const Marketplace({super.key});
+  const Marketplace({super.key, this.companyStore});
+  final CompanyStore? companyStore;
   @override
   State<Marketplace> createState() => _MarketplaceState();
 }
@@ -85,12 +88,47 @@ class _MarketplaceState extends State<Marketplace> {
       ],
     ));
   }
+  bool companyBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.companyStore != null) loadCompany();
+  }
+
+  Future<void> loadCompany() async {
+    companyBusy = true;
+    try {
+      final values = await widget.companyStore!.load();
+      if (mounted && values != null) setState(() => profiles[true] = values);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not load company profile.')));
+    } finally {
+      if (mounted) setState(() => companyBusy = false);
+    }
+  }
+
   Future<void> editProfile() async {
     final role = employer;
+    if (role && companyBusy) return;
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
       'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number'],
       profiles[role] ?? ['', '', '', '']);
-    if (mounted && result != null) setState(() => profiles[role] = result);
+    if (!mounted || result == null) return;
+    if (role && widget.companyStore != null) {
+      setState(() => companyBusy = true);
+      try {
+        await widget.companyStore!.save(result);
+      } catch (_) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Company profile was not saved.')));
+        return;
+      } finally {
+        if (mounted) setState(() => companyBusy = false);
+      }
+    }
+    if (mounted) setState(() => profiles[role] = result);
   }
   Future<void> addShift([Shift? existing]) async {
     final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
@@ -192,7 +230,7 @@ class _MarketplaceState extends State<Marketplace> {
       ], selected: {employer}, onSelectionChanged: (v) => setState(() => employer = v.first)),
       ListTile(
         leading: Icon(employer ? Icons.business : Icons.person),
-        title: Text(profiles[employer]?[0] ?? 'Create profile'),
+        title: Text(employer && companyBusy ? 'Updating company…' : profiles[employer]?[0] ?? 'Create profile'),
         subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).join(' • ')),
         trailing: const Icon(Icons.edit),
         onTap: editProfile,
