@@ -521,22 +521,26 @@
       "id": "payments",
       "group": "Employer",
       "name": "Manage payments",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Payment review requires submission and calculates gross"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
       "task": "Add Agree and pay after the employer receives submitted hours. Show the approved hours and gross calculation. Stop at a review screen. Never transfer money, collect payment data or claim paid.",
       "requires": [
         "submit_hours"
       ],
-      "queue": "ready"
+      "notes": "Local demo only. No live signatures, payment transfers or production verification."
     },
     {
       "id": "contracts",
       "group": "Platform",
       "name": "Contracts",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Agreement needs both signatures"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
       "provisional": false,
@@ -544,7 +548,7 @@
       "requires": [
         "single_assignment"
       ],
-      "queue": "ready"
+      "notes": "Local demo only. No live signatures, payment transfers or production verification."
     },
     {
       "id": "ai_shift_sourcing",
@@ -712,43 +716,49 @@
       "id": "upcoming_signed",
       "name": "Upcoming and signed shifts",
       "group": "Marketplace",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Signed shifts remain after starting work"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
       "task": "Give workers filters for upcoming shifts and signed agreements, with dates and signature status.",
       "requires": [
         "contracts"
       ],
-      "queue": "ready"
+      "notes": "Local demo only. No live signatures, payment transfers or production verification."
     },
     {
       "id": "company_clock",
       "name": "Company time tracking",
       "group": "Marketplace",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Company clock records source and blocks reversed times"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
       "task": "Let employers clock the assigned worker in and out. Preserve worker clock in/out. Track source and prevent duplicate or invalid times.",
       "requires": [
         "single_assignment"
       ],
-      "queue": "ready"
+      "notes": "Local demo only. No live signatures, payment transfers or production verification."
     },
     {
       "id": "submit_hours",
       "name": "Submit hours for approval",
       "group": "Marketplace",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "local",
+      "tests": [
+        "Worker submits completed hours once"
+      ],
       "test_status": "not_tested",
       "test_evidence": null,
       "task": "Let the worker review and submit worked hours. Show the exact submitted duration to the owning company.",
       "requires": [
         "company_clock"
       ],
-      "queue": "ready"
+      "notes": "Local demo only. No live signatures, payment transfers or production verification."
     }
   ],
   "maintenance_tests": [
