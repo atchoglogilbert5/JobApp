@@ -22,7 +22,7 @@
       "id": "hosting",
       "technology": "Firebase Hosting",
       "status": "partial",
-      "notes": "Firebase Hosting configuration for build/web present; no deployment or live project selected."
+      "notes": "Web build and Hosting configuration checks passed on CI #52321682060; no deployed site."
     },
     {
       "id": "companies_db",
@@ -47,7 +47,8 @@
     {
       "id": "auth",
       "technology": "Firebase Authentication",
-      "status": "not_implemented"
+      "status": "partial",
+      "notes": "Local-only email/password emulator adapter and mock tests; no UI or production integration."
     }
   ],
   "notes": "Firebase project ID and specific database product are not yet confirmed. No live accounts, persistent records or payments."
