@@ -64,7 +64,8 @@
         "Company profile round trips through an authenticated document",
         "Company writes reject missing login and access denial",
         "Company profile loads in employer mode",
-        "Retry loads the company profile after a failed read"
+        "Retry loads the company profile after a failed read",
+        "Company profile refresh retrieves changes"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -75,7 +76,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Firestore reads and writes tested with simulated responses. Live sign-in, project and permissions still required.",
+      "notes": "Company profile refresh retrieves changes. Simulated responses only. Live Firebase verification pending.",
       "task": "Implement Firebase database – companies in Frankfurt without email/password sign-in.",
       "queue": "ready"
     },
@@ -86,7 +87,8 @@
       "implementation": "partial",
       "tests": [
         "Employee reads and edits stay in the employee document",
-        "Denied employee save keeps the previous profile"
+        "Denied employee save keeps the previous profile",
+        "Employee profile refresh retrieves changes"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -97,7 +99,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Simulated Firestore requests only. Live sign-in, project and permissions still required.",
+      "notes": "Employee profile refresh retrieves changes. Simulated responses only. Live Firebase verification pending.",
       "task": "Implement Firebase database – employees in Frankfurt without email/password sign-in.",
       "queue": "ready"
     },
@@ -108,7 +110,8 @@
       "implementation": "partial",
       "tests": [
         "Shift edits preserve status and reuse the created document",
-        "Denied shift posts return no document"
+        "Denied shift posts return no document",
+        "Shift schedule is saved to Firestore"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -119,7 +122,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Create and edit tested with simulated Firestore responses. Reading, status changes, and live Firebase are pending.",
+      "notes": "Shift schedule is saved to Firestore. Simulated responses only. Live Firebase verification pending.",
       "task": "Implement Firebase database – shifts in Frankfurt without email/password sign-in.",
       "queue": "ready"
     },
@@ -131,7 +134,8 @@
       "tests": [
         "Application targets one employee document per shift",
         "Duplicate and denied applications do not report success",
-        "Invalid application paths and missing login make no request"
+        "Invalid application paths and missing login make no request",
+        "Application retry checks existing worker status"
       ],
       "test_status": "partial",
       "test_evidence": {
@@ -142,7 +146,7 @@
         "stream_complete": true
       },
       "test_scope": "partial",
-      "notes": "Optional application submission with simulated Firestore responses. Live accounts, application retrieval and employer decisions remain pending.",
+      "notes": "Application retry checks existing worker status. Simulated responses only. Live Firebase verification pending.",
       "task": "Implement Firebase database – applications in Frankfurt without email/password sign-in.",
       "queue": "ready"
     },

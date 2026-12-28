@@ -24,6 +24,7 @@ class ShiftStore {
       'Content-Type': 'application/json'
     };
     final fields = {
+      if (details.length > 5) 'schedule': {'stringValue': details[5].trim()},
       'title': {'stringValue': details[0]},
       'city': {'stringValue': details[1]},
       'country': {'stringValue': details[2]},

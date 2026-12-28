@@ -30,6 +30,15 @@ class ApplicationStore {
             'status': {'stringValue': 'applied'}
           }
         }));
+    if (response.statusCode == 409) {
+      final existing = await client.get(
+          Uri.https('firestore.googleapis.com',
+              '/v1/projects/$project/databases/(default)/documents/companies/$company/shifts/$shift/applications/$employee'),
+          headers: {'Authorization': 'Bearer $auth'});
+      if (existing.statusCode == 200 &&
+          jsonDecode(existing.body)['fields']?['status']?['stringValue'] ==
+              'applied') return;
+    }
     if (response.statusCode != 200) throw StateError('Application not saved');
   }
 }
