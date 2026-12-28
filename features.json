@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "Local prototype; passed tests do not establish production readiness.",
-  "source": "Run 05: added assigned employee contact and targeted profile/contact tests. CI automatically updates test evidence.",
+  "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
   "features": [
     {
       "id": "international",
@@ -33,10 +33,11 @@
       "id": "firebase_hosting",
       "group": "Platform",
       "name": "Firebase Hosting",
-      "implementation": "not_implemented",
+      "implementation": "partial",
       "tests": [],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "notes": "Flutter web entry point and Firebase Hosting configuration added. CI web build planned; no deployed Firebase site or production smoke test."
     },
     {
       "id": "firebase_companies",
@@ -144,7 +145,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Business contact shown on shift; assigned employee contact shown to employer in local demo only. Pending CI."
+      "notes": "Business contact shown on shift; assigned employee contact shown to employer in local demo only."
     },
     {
       "id": "employee_profile",
@@ -164,7 +165,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Creation, validation and independent editing in the local demo. New edit test pending CI."
+      "notes": "Creation, validation and independent editing in the local demo."
     },
     {
       "id": "apply_shift",
@@ -305,7 +306,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Creation, validation and independent editing in the local demo. New edit test pending CI."
+      "notes": "Creation, validation and independent editing in the local demo."
     },
     {
       "id": "create_shift",
@@ -408,7 +409,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Assigned employee name and contact shown in local demo; pending CI."
+      "notes": "Assigned employee name and contact shown in local demo"
     },
     {
       "id": "verify_hours",
