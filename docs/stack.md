@@ -2,7 +2,7 @@
 
 | Infrastructure | Technology | Implemented |
 | --- | --- | --- |
-| Web hosting | Firebase Hosting | Pending — no deployed site |
+| Web hosting | Firebase Hosting | Partial — hosting configuration committed; no deployed site |
 | Database – companies | Firebase | Not implemented |
 | Database – employees | Firebase | Not implemented |
 | Database – shifts | Firebase | Not implemented |
