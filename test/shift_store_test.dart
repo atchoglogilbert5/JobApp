@@ -5,6 +5,22 @@ import 'package:http/testing.dart';
 import 'package:l3pl/shift_store.dart';
 
 void main() {
+  test('Shift schedule is saved to Firestore', () async {
+    late http.Request request;
+    final store = ShiftStore(MockClient((r) async {
+      request = r;
+      return http.Response(
+          '{"name":"projects/demo/databases/(default)/documents/companies/owner/shifts/job"}',
+          200);
+    }), 'demo', 'owner', () async => 'token');
+    await store.save(
+        ['Cook', 'Bonn', 'Germany', '000', '15', 'Friday 9-12'], 1500,
+        id: 'job');
+    expect(jsonDecode(request.body)['fields']['schedule']['stringValue'],
+        'Friday 9-12');
+    expect(request.url.queryParametersAll['updateMask.fieldPaths'],
+        contains('schedule'));
+  });
   const details = ['Cook', 'Bonn', 'Germany', '000'];
   test('Shift edits preserve status and reuse the created document', () async {
     final requests = <http.Request>[];

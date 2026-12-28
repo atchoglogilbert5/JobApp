@@ -185,13 +185,15 @@ class _MarketplaceState extends State<Marketplace> {
     setState(() => busy.add(role));
     try {
       final values = await store.load();
-      if (mounted && values != null) setState(() => profiles[role] = values);
+      if (mounted && storeFor(role)==store) setState(() {
+        if(values==null){profiles.remove(role);}else{profiles[role]=values;}
+      });
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(role ? 'Could not load company profile.' : 'Could not load profile.'),
           action: SnackBarAction(label: 'Retry', onPressed: () {
-            if (mounted && storeFor(role) == store && profiles[role] == null) {
+            if (mounted && storeFor(role) == store) {
               loadProfile(role, store);
             }
           }),
@@ -426,7 +428,10 @@ class _MarketplaceState extends State<Marketplace> {
         leading: Icon(employer ? Icons.business : Icons.person),
         title: Text(busy.contains(employer) ? 'Updating profile…' : profiles[employer]?[0] ?? 'Create profile'),
         subtitle: Text(profiles[employer] == null ? 'Set up your profile' : profiles[employer]!.skip(1).where((v) => v.isNotEmpty).join(' • ')),
-        trailing: const Icon(Icons.edit),
+        trailing: storeFor(employer)==null ? const Icon(Icons.edit) : IconButton(
+          tooltip:'Refresh profile',icon:const Icon(Icons.refresh),
+          onPressed:busy.contains(employer)?null:()=>loadProfile(employer,storeFor(employer)!)),
+
         onTap: editProfile,
       ),
       if (employer) Text('My shifts (${shown.length})')

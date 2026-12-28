@@ -5,6 +5,20 @@ import 'package:http/testing.dart';
 import 'package:l3pl/application_store.dart';
 
 void main() {
+  test('Application retry checks existing worker status', () async {
+    for (final status in ['applied', 'rejected']) {
+      final client = MockClient((r) async {
+        if (r.method == 'POST') return http.Response('{}', 409);
+        expect(r.url.path, endsWith('/applications/worker'));
+        return http.Response(
+            '{"fields":{"status":{"stringValue":"$status"}}}', 200);
+      });
+      final result = ApplicationStore(client, 'worker', () async => 'token')
+          .apply('demo', 'company', 'job');
+      await expectLater(
+          result, status == 'applied' ? completes : throwsStateError);
+    }
+  });
   test('Application targets one employee document per shift', () async {
     final requests = <http.Request>[];
     final client = MockClient((request) async {
