@@ -106,6 +106,20 @@ class Marketplace extends StatefulWidget {
 class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
   final profiles = <bool, List<String>>{};
+  String? localCompanyId;
+
+  Future<void> applyAsCompany(Shift shift) async {
+    if (profiles[true] == null) {
+      await editProfile(lightCompany: true);
+      return;
+    }
+    final applicant = '${profiles[true]!.first} ($localCompanyId)';
+    setState(() {
+      if (shift.apply(applicant)) {
+        notifyRole(true, '${shift.title}: applied as $applicant');
+      }
+    });
+  }
   final shifts = <Shift>[];
   String get worker => profiles[false]?.first ?? widget.applicationStore?.employee ?? 'Demo employee';
   List<Shift> get visibleShifts => employer ? shifts.where((s) => !s.sample).toList() : shifts;
@@ -121,7 +135,8 @@ class _MarketplaceState extends State<Marketplace> {
   final inbox = <bool, List<String>>{false: [], true: []};
 
   Future<List<String>?> editFields(String title, String submit,
-      List<String> labels, List<String> initial, {bool profile = false}) async {
+      List<String> labels, List<String> initial,
+      {bool profile = false, bool nameOnlyRequired = false}) async {
     final values = List<String>.of(initial);
     while (values.length < labels.length) { values.add(''); }
     final form = GlobalKey<FormState>();
@@ -137,6 +152,9 @@ class _MarketplaceState extends State<Marketplace> {
             !profile && i == 4 ? const TextInputType.numberWithOptions(decimal: true) :
             (i == 3 ? TextInputType.phone : TextInputType.text),
           validator: (v) {
+            if (nameOnlyRequired && i > 0 && (v ?? '').trim().isEmpty) {
+              return null;
+            }
             if (profile && i >= 4) {
               final text = v?.trim() ?? '';
               if (text.isEmpty) return null;
@@ -211,15 +229,16 @@ class _MarketplaceState extends State<Marketplace> {
   }
 
   List<String>? workerDraft;
-  Future<void> editProfile() async {
-    final role = employer;
+  Future<void> editProfile({bool lightCompany = false}) async {
+    final role = lightCompany || employer;
     if (busy.contains(role)) return;
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
-      'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number',
+      'Save profile', lightCompany ? ['Company name'] : [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number',
         if (role) ...['Street address (optional)', 'Contact person (optional)']
         else ...['Skills (optional)', 'Availability (optional)'],
         'Contact email (optional)'],
-      (!role ? workerDraft : null) ?? profiles[role] ?? ['', '', '', ''], profile: true);
+      (!role ? workerDraft : null) ?? profiles[role] ?? [],
+      profile: true, nameOnlyRequired: role && widget.companyStore == null);
     if (!mounted || result == null) return;
     final store = storeFor(role);
     if (store != null) {
@@ -236,7 +255,12 @@ class _MarketplaceState extends State<Marketplace> {
       }
     }
     if (!role) workerDraft = null;
-    if (mounted) setState(() => profiles[role] = result);
+    if (mounted) setState(() {
+      profiles[role] = result;
+      if (role && store == null) {
+        localCompanyId ??= 'C-${DateTime.now().microsecondsSinceEpoch}';
+      }
+    });
   }
   bool savingShift = false;
   Future<void> addShift([Shift? existing]) async {
@@ -454,6 +478,8 @@ class _MarketplaceState extends State<Marketplace> {
 
         onTap: editProfile,
       ),
+      if (localCompanyId != null && (employer || shifts.any((s) => s.sample)))
+        Text('Company ID: $localCompanyId'),
       if (employer) Text('My shifts (${shown.length})')
       else if (widget.shiftStore == null && !shifts.any((s) => s.sample))
         TextButton(onPressed: sampleShifts, child: const Text('Load sample shifts')),
@@ -478,6 +504,12 @@ class _MarketplaceState extends State<Marketplace> {
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
               if (action(s) != null) action(s)!,
+              if (!employer && s.sample && widget.companyStore == null &&
+                  s.status == ShiftStatus.open)
+                TextButton(
+                  onPressed: () => applyAsCompany(s),
+                  child: const Text('Apply as company'),
+                ),
               if (employer && s.status == ShiftStatus.open)
                 Wrap(children: [
                   TextButton(onPressed: savingShift ? null : () => addShift(s), child: const Text('Edit shift')),
