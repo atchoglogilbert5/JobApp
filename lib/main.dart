@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 import 'company_store.dart';
 import 'shift_store.dart';
@@ -11,7 +13,7 @@ class L3App extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'L3+', theme: ThemeData(colorSchemeSeed: const Color(0xFF176B65), useMaterial3: true, cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.only(bottom: 12)), inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder())),
-    home: const Marketplace(),
+    home: const Marketplace(requireAccount: true),
   );
 }
 
@@ -94,7 +96,8 @@ int? parseHourlyRate(String value) {
 String euro(int cents) => '€${(cents / 100).toStringAsFixed(2)}';
 
 class Marketplace extends StatefulWidget {
-  const Marketplace({super.key, this.companyStore, this.employeeStore, this.shiftStore, this.applicationStore});
+  const Marketplace({super.key, this.companyStore, this.employeeStore, this.shiftStore, this.applicationStore, this.requireAccount = false});
+  final bool requireAccount;
   final ApplicationStore? applicationStore;
   final ShiftStore? shiftStore;
   final EmployeeStore? employeeStore;
@@ -107,6 +110,58 @@ class _MarketplaceState extends State<Marketplace> {
   bool employer = false;
   final profiles = <bool, List<String>>{};
   String? localCompanyId;
+  static const firebaseKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const firebaseProject = 'l3pl-marketplace-7c924';
+  EmployeeStore? signedInEmployee;
+  bool authenticating = false;
+
+  Future<void> authenticateWorker() async {
+    if (authenticating) return;
+    if (firebaseKey.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Authentication is not configured.')));
+      return;
+    }
+    final email = TextEditingController();
+    final password = TextEditingController();
+    final register = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Log in or sign up to apply'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
+        TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Log in')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign up')),
+      ],
+    ));
+    final address = email.text.trim();
+    final secret = password.text;
+    email.dispose();
+    password.dispose();
+    if (!mounted || register == null) return;
+    setState(() => authenticating = true);
+    try {
+      final operation = register ? 'signUp' : 'signInWithPassword';
+      final response = await http.post(Uri.https('identitytoolkit.googleapis.com', '/v1/accounts:$operation', {'key': firebaseKey}),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': address, 'password': secret, 'returnSecureToken': true}));
+      if (response.statusCode != 200) throw StateError('Authentication failed');
+      final data = jsonDecode(response.body);
+      final token = data['idToken'] as String;
+      final uid = data['localId'] as String;
+      final store = EmployeeStore(http.Client(), firebaseProject, uid, () async => token);
+      if (!mounted) return;
+      setState(() { signedInEmployee = store; profiles.remove(false); });
+      await loadProfile(false, store);
+      if (mounted && profiles[false] == null) await editProfile();
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Login or registration failed. Check your credentials and retry.')));
+    } finally {
+      if (mounted) setState(() => authenticating = false);
+    }
+  }
+
 
   Future<void> applyAsCompany(Shift shift) async {
     if (profiles[true] == null) {
@@ -187,7 +242,7 @@ class _MarketplaceState extends State<Marketplace> {
     ));
   }
   final busy = <bool>{};
-  ProfileStore? storeFor(bool role) => role ? widget.companyStore : widget.employeeStore;
+  ProfileStore? storeFor(bool role) => role ? widget.companyStore : (widget.employeeStore ?? signedInEmployee);
 
   @override
   void initState() {
@@ -467,6 +522,9 @@ class _MarketplaceState extends State<Marketplace> {
           continue open;
         open:
         case ShiftStatus.open:
+          if (widget.requireAccount && signedInEmployee == null && widget.employeeStore == null) {
+            return FilledButton(onPressed: authenticating ? null : authenticateWorker, child: const Text('Apply'));
+          }
           if (profiles[false] == null) {
             return FilledButton(onPressed:busy.contains(false)?null:editProfile,child:const Text('Apply'));
           }
@@ -475,6 +533,9 @@ class _MarketplaceState extends State<Marketplace> {
               onPressed: applying.contains(s) ? null : () => submitApplication(s),
               child: Text(applying.contains(s) ? 'Applying…' : 'Apply'),
             );
+          }
+          if (widget.requireAccount && !s.sample) {
+            return FilledButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This shift is not connected to online applications.'))), child: const Text('Apply'));
           }
           label = 'Apply'; change = () => s.apply(worker); break;
         case ShiftStatus.assigned:
