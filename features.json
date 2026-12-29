@@ -147,6 +147,8 @@
       "name": "Firebase database – shifts",
       "implementation": "partial",
       "tests": [
+        "Timed out shift retries recover a committed create only once",
+        "Uncommitted shift retries keep their ID across other posts",
         "Shift edits preserve status and reuse the created document",
         "Denied shift posts return no document",
         "Shift schedule is saved to Firestore"
