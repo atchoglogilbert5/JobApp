@@ -205,8 +205,12 @@
       "id": "login",
       "group": "All",
       "name": "Firebase Auth — login",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Passwordless login accepts one pending challenge at a time",
+        "Passwordless login handles cancellation and retries safely",
+        "Passwordless login ignores results after disposal"
+      ],
       "test_status": "not_tested",
       "test_evidence": null
     },
