@@ -183,7 +183,8 @@ class _MarketplaceState extends State<Marketplace> {
   @override
   void didUpdateWidget(Marketplace oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.employeeStore != widget.employeeStore) workerDraft = null;
+    if (oldWidget.employeeStore != widget.employeeStore) profileDrafts.remove(false);
+    if (oldWidget.companyStore != widget.companyStore) profileDrafts.remove(true);
   }
 
   Future<void> loadProfile(bool role, ProfileStore store) async {
@@ -210,24 +211,24 @@ class _MarketplaceState extends State<Marketplace> {
     }
   }
 
-  List<String>? workerDraft;
+  final profileDrafts = <bool, List<String>>{};
   Future<void> editProfile() async {
     final role = employer;
     if (busy.contains(role)) return;
+    final store = storeFor(role);
     final result = await editFields(role ? 'Company profile' : 'Employee profile',
       'Save profile', [role ? 'Company name' : 'Full name', 'City', 'Country', 'Contact number',
         if (role) ...['Street address (optional)', 'Contact person (optional)']
         else ...['Skills (optional)', 'Availability (optional)'],
         'Contact email (optional)'],
-      (!role ? workerDraft : null) ?? profiles[role] ?? ['', '', '', ''], profile: true);
-    if (!mounted || result == null) return;
-    final store = storeFor(role);
+      profileDrafts[role] ?? profiles[role] ?? ['', '', '', ''], profile: true);
+    if (!mounted || result == null || storeFor(role) != store) return;
     if (store != null) {
       setState(() => busy.add(role));
       try {
         await store.save(result);
       } catch (_) {
-        if (!role && mounted && storeFor(false) == store) workerDraft = result;
+        if (mounted && storeFor(role) == store) profileDrafts[role] = result;
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile was not saved.')));
         return;
@@ -235,7 +236,8 @@ class _MarketplaceState extends State<Marketplace> {
         if (mounted) setState(() => busy.remove(role));
       }
     }
-    if (!role) workerDraft = null;
+    if (storeFor(role) != store) return;
+    profileDrafts.remove(role);
     if (mounted) setState(() => profiles[role] = result);
   }
   bool savingShift = false;

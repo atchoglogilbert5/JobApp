@@ -9,6 +9,70 @@ import 'package:http/testing.dart';
 import 'package:l3pl/company_store.dart';
 
 void main() {
+  for (final switchStore in [false, true]) {
+    testWidgets(
+      switchStore
+          ? 'Changing company store clears a failed profile draft'
+          : 'Company profile retains failed edits until retry succeeds',
+      (tester) async {
+        var attempts = 0;
+        final client = MockClient((request) async {
+          if (request.method == 'GET') return http.Response('', 404);
+          attempts++;
+          return http.Response('{}', attempts == 1 ? 403 : 200);
+        });
+        Future<void> showStore(String owner) async {
+          await tester.pumpWidget(MaterialApp(
+            home: Marketplace(
+              companyStore: CompanyStore(client, 'demo', owner, () async => 'test'),
+            ),
+          ));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> tap(String label) async {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+
+        await showStore('first');
+        await tap('Employer');
+        await tap('Create profile');
+        final fields = find.byType(TextFormField);
+        final values = [
+          'Workshop', 'Bonn', 'Germany', '+49 000',
+          'Example Road 1', 'Demo Contact', 'demo@example.invalid',
+        ];
+        for (var i = 0; i < values.length; i++) {
+          await tester.ensureVisible(fields.at(i));
+          await tester.enterText(fields.at(i), values[i]);
+        }
+        await tap('Save profile');
+        expect(find.text('Profile was not saved.'), findsOneWidget);
+        expect(attempts, 1);
+        if (switchStore) await showStore('second');
+        await tap('Create profile');
+        List<String> contents() => tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .map((field) => field.controller.text)
+            .toList();
+        if (switchStore) {
+          expect(contents(), List.filled(7, ''));
+          return;
+        }
+        expect(contents(), values);
+        await tap('Save profile');
+        expect(attempts, 2);
+        expect(find.text('Workshop'), findsOneWidget);
+        // A missing remote document should now open an empty form.
+        await tester.tap(find.byTooltip('Refresh profile'));
+        await tester.pumpAndSettle();
+        await tap('Create profile');
+        expect(contents(), List.filled(7, ''));
+      },
+    );
+  }
+
   testWidgets('Company form validates and edits extended contact details',
       (tester) async {
     await tester.pumpWidget(const L3App());
