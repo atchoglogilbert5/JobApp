@@ -41,7 +41,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Local profile gate plus authenticated Firestore employee profile lookup before application writes. Production login UI and server-side rules not verified. Historical CI passed: https://github.com/atchoglogilbert5/l3pl/actions/runs/52420608196; current revision pending."
+      "notes": "Firebase email/password dialog and Apply authentication gate added in c7dde79. Requires FIREBASE_API_KEY build configuration, enabled provider, token refresh, live shift wiring and deployment verification. CI pending."
     },
     {
       "id": "bug_applicant_names",
@@ -220,19 +220,21 @@
       "id": "registration",
       "group": "All",
       "name": "Firebase Auth — registration",
-      "implementation": "not_implemented",
+      "implementation": "partial",
       "tests": [],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "notes": "Firebase email/password dialog and Apply authentication gate added in c7dde79. Requires FIREBASE_API_KEY build configuration, enabled provider, token refresh, live shift wiring and deployment verification. CI pending."
     },
     {
       "id": "login",
       "group": "All",
       "name": "Firebase Auth — login",
-      "implementation": "not_implemented",
+      "implementation": "partial",
       "tests": [],
       "test_status": "not_tested",
-      "test_evidence": null
+      "test_evidence": null,
+      "notes": "Firebase email/password dialog and Apply authentication gate added in c7dde79. Requires FIREBASE_API_KEY build configuration, enabled provider, token refresh, live shift wiring and deployment verification. CI pending."
     },
     {
       "id": "view_shifts",
