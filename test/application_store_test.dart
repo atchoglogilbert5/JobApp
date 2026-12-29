@@ -5,6 +5,39 @@ import 'package:http/testing.dart';
 import 'package:l3pl/application_store.dart';
 
 void main() {
+  test('Concurrent identical applications share one request', () async {
+    var requests = 0;
+    final store = ApplicationStore(MockClient((_) async {
+      requests++;
+      return http.Response('{}', 200);
+    }), 'worker', () async => 'test');
+
+    final first = store.apply('demo', 'company', 'job');
+    final second = store.apply('demo', 'company', 'job');
+    await Future.wait([first, second]);
+    expect(requests, 1);
+
+    await store.apply('demo', 'company', 'job');
+    expect(requests, 2);
+  });
+
+  test('A failed shared application allows a fresh retry', () async {
+    var requests = 0;
+    final store = ApplicationStore(MockClient((_) async {
+      requests++;
+      return http.Response('{}', requests == 1 ? 503 : 200);
+    }), 'worker', () async => 'test');
+
+    await Future.wait([
+      expectLater(store.apply('demo', 'company', 'job'), throwsStateError),
+      expectLater(store.apply('demo', 'company', 'job'), throwsStateError),
+    ]);
+    expect(requests, 1);
+
+    await store.apply('demo', 'company', 'job');
+    expect(requests, 2);
+  });
+
   test('Application retry checks existing worker status', () async {
     for (final status in ['applied', 'rejected']) {
       final client = MockClient((r) async {
