@@ -494,9 +494,26 @@ class _MarketplaceState extends State<Marketplace> {
   }
   String shiftQuery = '';
   ShiftStatus? statusFilter;
+  int minimumRate = 0;
+  bool scheduledOnly = false;
+  bool highestPayFirst = false;
+
+  Future<void> showShiftFilters() async {
+    await showDialog<void>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) => AlertDialog(
+      title: const Text('Shift filters'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('Minimum gross pay: €$minimumRate / hour'),
+        Slider(value: minimumRate.toDouble(), min: 0, max: 30, divisions: 30, onChanged: (v) {setState(() => minimumRate = v.round()); refresh(() {});}),
+        SwitchListTile(title: const Text('Scheduled shifts only'), value: scheduledOnly, onChanged: (v) {setState(() => scheduledOnly = v); refresh(() {});}),
+        SwitchListTile(title: const Text('Highest pay first'), value: highestPayFirst, onChanged: (v) {setState(() => highestPayFirst = v); refresh(() {});}),
+      ]),
+      actions: [TextButton(onPressed: () {setState(() {minimumRate = 0; scheduledOnly = false; highestPayFirst = false; statusFilter = null;}); refresh(() {});}, child: const Text('Reset')), FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
+    )));
+  }
   @override
   Widget build(BuildContext context) {
-    final shown = visibleShifts.where((s) => (statusFilter == null || s.status == statusFilter) && '${s.title} ${s.location} ${s.country} ${s.schedule ?? ""}'.toLowerCase().contains(shiftQuery.toLowerCase())).toList();
+    final shown = visibleShifts.where((s) => (minimumRate == 0 || (s.hourlyRateCents ?? 0) >= minimumRate * 100) && (!scheduledOnly || (s.schedule?.trim().isNotEmpty ?? false)) && (statusFilter == null || s.status == statusFilter) && '${s.title} ${s.location} ${s.country} ${s.schedule ?? ""}'.toLowerCase().contains(shiftQuery.toLowerCase())).toList();
+    if (highestPayFirst) shown.sort((a,b) => (b.hourlyRateCents ?? 0).compareTo(a.hourlyRateCents ?? 0));
     return Scaffold(
     appBar: AppBar(title: const Text('L3+'), actions: [
       if (!employer) IconButton(tooltip:'My shifts',onPressed:myShifts,icon:const Icon(Icons.event_available)),
@@ -510,7 +527,8 @@ class _MarketplaceState extends State<Marketplace> {
       SegmentedButton<bool>(segments: const [
         ButtonSegment(value: false, label: Text('Employee'), icon: Icon(Icons.person)),
         ButtonSegment(value: true, label: Text('Employer'), icon: Icon(Icons.business)),
-      ], selected: {employer}, onSelectionChanged: (v) => setState(() { employer = v.first; statusFilter = null; })),
+      ], selected: {employer}, onSelectionChanged: (v) => setState(() { employer = v.first; statusFilter = null; minimumRate = 0; scheduledOnly = false; highestPayFirst = false; })),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Align(alignment: Alignment.centerLeft, child: Text(employer ? 'Employer dashboard' : 'Find work', style: Theme.of(context).textTheme.titleLarge))),
       ListTile(
         leading: Icon(employer ? Icons.business : Icons.person),
         title: Text(busy.contains(employer) ? 'Updating profile…' : profiles[employer]?[0] ?? 'Create profile'),
@@ -530,6 +548,7 @@ class _MarketplaceState extends State<Marketplace> {
         Expanded(child: TextField(key: const Key('shift-search'), onChanged: (v) => setState(() => shiftQuery = v),
           decoration: const InputDecoration(hintText: 'Search shifts', prefixIcon: Icon(Icons.search), isDense: true))),
         const SizedBox(width: 8),
+        IconButton(tooltip: 'Advanced filters', onPressed: showShiftFilters, icon: const Icon(Icons.tune)),
         PopupMenuButton<ShiftStatus>(tooltip: 'Filter status', icon: const Icon(Icons.filter_list),
           onSelected: (v) => setState(() => statusFilter = v),
           itemBuilder: (_) => [for (final status in ShiftStatus.values) PopupMenuItem(value: status, child: Text(status.name))]),

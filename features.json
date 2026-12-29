@@ -862,10 +862,11 @@
       "test_status": "not_tested",
       "test_evidence": null,
       "tests": [
-        "Marketplace search filters sample shifts"
+        "Marketplace search filters sample shifts",
+        "Advanced shift filters can be opened and reset"
       ],
       "task": "Improve responsive layout, visual hierarchy, shift cards, profile and applicant views, loading states, and location/date/pay/status filters while preserving existing behavior.",
-      "notes": "First pass: constrained responsive layout, theme, search, status filter and empty states. Dedicated dashboards, pay/date filters and full visual review remain."
+      "notes": "Responsive layout, theme, search, status filter, empty states, role headings, minimum pay, scheduled-only and pay sorting implemented. Exact calendar date filters and full visual verification pending."
     }
   ],
   "maintenance_tests": [

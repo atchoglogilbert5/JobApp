@@ -3,6 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l3pl/main.dart';
 
 void main() {
+  testWidgets('Advanced shift filters can be opened and reset', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tester.tap(find.text('Load sample shifts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Advanced filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Highest pay first'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample • Café service'), findsOneWidget);
+  });
   testWidgets('Marketplace search filters sample shifts', (tester) async {
     await tester.pumpWidget(const L3App());
     await tester.tap(find.text('Load sample shifts'));

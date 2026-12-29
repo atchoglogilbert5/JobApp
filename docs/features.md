@@ -47,3 +47,5 @@ No production deployment, real authentication, live database persistence, paymen
 
 ### Improved marketplace UI/UX
 Responsive layout, consistent theme, shift search, status filtering and helpful empty states. Further dashboard and filter improvements pending.
+
+UI round 2: role headings, minimum hourly pay, scheduled-only filter and highest-pay sorting.
