@@ -4,6 +4,20 @@
   "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
   "features": [
     {
+      "id": "backlog_8036df3c56d4408ab182d805d1b93500",
+      "name": "companies have to create a light profile to apply, for now only name and provide an id on creation",
+      "group": "All",
+      "implementation": "local",
+      "test_status": "not_tested",
+      "notes": "Local sample shifts only. Company IDs last for the marketplace session.",
+      "provisional": false,
+      "tests": [
+        "Company applications require a name and issue an ID before applying",
+        "Local company profile keeps its ID after a name change"
+      ],
+      "test_evidence": null
+    },
+    {
       "id": "bug_2_profile_required",
       "name": "#bug 2 Require worker profile or login to apply",
       "group": "Employee",
