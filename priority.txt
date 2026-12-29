@@ -1,3 +1,9 @@
+firebase_applications
+firebase_employees
+registration
+login
+firebase_shifts
+firebase_companies
 company_profile_form
 worker_profile_form
 direct_shift_post
@@ -10,15 +16,9 @@ upcoming_signed
 company_clock
 submit_hours
 payments
-firebase_employees
-firebase_applications
-registration
-login
 ai_shift_sourcing
 international
-firebase_shifts
 firebase_hosting
-firebase_companies
 flutter_foundation
 view_shifts
 role_actions
