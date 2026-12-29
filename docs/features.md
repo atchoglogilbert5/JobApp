@@ -44,3 +44,6 @@ Code and tests: [0365de8](https://github.com/atchoglogilbert5/l3pl/commit/0365de
 | Platform | AI shift sourcing (provisional) | No | — | — |
 
 No production deployment, real authentication, live database persistence, payments, or automated shift sourcing verified. Germany first; international expansion paused. Local earnings are gross estimates only, not payment records. Firebase project configuration and database selection remain outstanding. This file records verified evidence rather than treating every code change as working.
+
+### Improved marketplace UI/UX
+Responsive layout, consistent theme, shift search, status filtering and helpful empty states. Further dashboard and filter improvements pending.

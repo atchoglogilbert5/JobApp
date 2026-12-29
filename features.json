@@ -853,6 +853,19 @@
         "Application targets one employee document per shift"
       ],
       "notes": "All existing Firestore write stores now persist explicit IDs matching document keys. Existing legacy records, production authentication and server-side enforcement remain unverified."
+    },
+    {
+      "id": "marketplace_ui_ux",
+      "group": "Marketplace",
+      "name": "Improved marketplace UI/UX",
+      "implementation": "partial",
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "tests": [
+        "Marketplace search filters sample shifts"
+      ],
+      "task": "Improve responsive layout, visual hierarchy, shift cards, profile and applicant views, loading states, and location/date/pay/status filters while preserving existing behavior.",
+      "notes": "First pass: constrained responsive layout, theme, search, status filter and empty states. Dedicated dashboards, pay/date filters and full visual review remain."
     }
   ],
   "maintenance_tests": [

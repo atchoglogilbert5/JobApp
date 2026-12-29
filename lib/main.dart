@@ -10,7 +10,7 @@ class L3App extends StatelessWidget {
   const L3App({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'L3+', theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+    title: 'L3+', theme: ThemeData(colorSchemeSeed: const Color(0xFF176B65), useMaterial3: true, cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.only(bottom: 12)), inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder())),
     home: const Marketplace(),
   );
 }
@@ -492,9 +492,11 @@ class _MarketplaceState extends State<Marketplace> {
       notifyRole(!employer, '${s.title}: ${s.status.name}');
     }), child: Text(label));
   }
+  String shiftQuery = '';
+  ShiftStatus? statusFilter;
   @override
   Widget build(BuildContext context) {
-    final shown = visibleShifts;
+    final shown = visibleShifts.where((s) => (statusFilter == null || s.status == statusFilter) && '${s.title} ${s.location} ${s.country} ${s.schedule ?? ""}'.toLowerCase().contains(shiftQuery.toLowerCase())).toList();
     return Scaffold(
     appBar: AppBar(title: const Text('L3+'), actions: [
       if (!employer) IconButton(tooltip:'My shifts',onPressed:myShifts,icon:const Icon(Icons.event_available)),
@@ -503,12 +505,12 @@ class _MarketplaceState extends State<Marketplace> {
       IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
     ]),
     floatingActionButton: employer ? FloatingActionButton.extended(onPressed: savingShift ? null : () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
-    body: SafeArea(child: Column(children: [
+    body: SafeArea(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 840), child: Column(children: [
       const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
       SegmentedButton<bool>(segments: const [
         ButtonSegment(value: false, label: Text('Employee'), icon: Icon(Icons.person)),
         ButtonSegment(value: true, label: Text('Employer'), icon: Icon(Icons.business)),
-      ], selected: {employer}, onSelectionChanged: (v) => setState(() => employer = v.first)),
+      ], selected: {employer}, onSelectionChanged: (v) => setState(() { employer = v.first; statusFilter = null; })),
       ListTile(
         leading: Icon(employer ? Icons.business : Icons.person),
         title: Text(busy.contains(employer) ? 'Updating profile…' : profiles[employer]?[0] ?? 'Create profile'),
@@ -524,9 +526,19 @@ class _MarketplaceState extends State<Marketplace> {
       if (employer) Text('My shifts (${shown.length})')
       else if (widget.shiftStore == null && !shifts.any((s) => s.sample))
         TextButton(onPressed: sampleShifts, child: const Text('Load sample shifts')),
-      Expanded(child: shown.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
+      if (visibleShifts.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Row(children: [
+        Expanded(child: TextField(key: const Key('shift-search'), onChanged: (v) => setState(() => shiftQuery = v),
+          decoration: const InputDecoration(hintText: 'Search shifts', prefixIcon: Icon(Icons.search), isDense: true))),
+        const SizedBox(width: 8),
+        PopupMenuButton<ShiftStatus>(tooltip: 'Filter status', icon: const Icon(Icons.filter_list),
+          onSelected: (v) => setState(() => statusFilter = v),
+          itemBuilder: (_) => [for (final status in ShiftStatus.values) PopupMenuItem(value: status, child: Text(status.name))]),
+        if (statusFilter != null) IconButton(tooltip: 'Clear status filter', onPressed: () => setState(() => statusFilter = null), icon: const Icon(Icons.close)),
+      ])),
+      Expanded(child: shown.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.event_busy_outlined, size: 40), const SizedBox(height: 8), Text(visibleShifts.isEmpty ? 'No shifts yet.' : 'No matching shifts.'), if (visibleShifts.isEmpty) Text(employer ? 'Post a shift to get started.' : 'Available shifts will appear here.')])) : ListView.builder(
         padding: const EdgeInsets.all(16), itemCount: shown.length, itemBuilder: (context, i) {
           final s = shown[i];
+          final shiftAction = action(s);
           return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.title, style: Theme.of(context).textTheme.titleLarge),
@@ -534,7 +546,7 @@ class _MarketplaceState extends State<Marketplace> {
               if (s.schedule?.isNotEmpty ?? false) Text(s.schedule!),
               if (!s.sample) Text('Contact: ${s.contact}'),
               if (s.hourlyRateCents != null) Text('Gross rate: ${euro(s.hourlyRateCents!)} / hour'),
-              Text('Status: ${s.status.name}'),
+              Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Chip(avatar: Icon(s.status == ShiftStatus.open ? Icons.circle_outlined : Icons.check_circle_outline, size: 16), label: Text('Status: ${s.status.name}'))),
               if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) ...[
                 Text('Assigned employee: ${s.assigned ?? worker}'),
                 if (profiles[false] != null && s.assigned == worker)
@@ -544,7 +556,7 @@ class _MarketplaceState extends State<Marketplace> {
               ],
               if (s.start != null) Text('Clock in: ${s.start!.toLocal()}'),
               if (s.end != null) Text('Worked: ${s.end!.difference(s.start!).inMinutes} minutes'),
-              if (action(s) != null) action(s)!,
+              if (shiftAction != null) shiftAction,
               if (!employer && s.sample && widget.companyStore == null &&
                   s.status == ShiftStatus.open)
                 TextButton(
@@ -584,7 +596,7 @@ class _MarketplaceState extends State<Marketplace> {
           )));
         },
       )),
-    ])),
+    ])))),
   );
   }
 }
