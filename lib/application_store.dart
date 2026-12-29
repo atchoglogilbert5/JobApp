@@ -47,6 +47,7 @@ class ApplicationStore {
           'fields': {
             'id': {'stringValue': employee},
             'employeeId': {'stringValue': employee},
+            'applicantName': {'stringValue': name.trim()},
             'shiftId': {'stringValue': shift},
             'companyId': {'stringValue': company},
             'status': {'stringValue': 'applied'}

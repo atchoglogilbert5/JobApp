@@ -41,20 +41,16 @@
       "id": "bug_applicant_names",
       "group": "Employer",
       "name": "#bug 1 Missing applicant names in company view",
-      "implementation": "local",
+      "implementation": "partial",
       "tests": [
-        "Employer sees assigned worker contact and employee sees business contact"
+        "Employer sees assigned worker contact and employee sees business contact",
+        "Employer reads applicant names from own shift",
+        "Assignment atomically checks both document versions"
       ],
-      "test_status": "passed",
-      "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_status": "not_tested",
+      "test_evidence": null,
       "task": "After a worker applies, show their profile name beside Assign and Reject in the employer view for that shift. Check multiple applicants and the deployed version.",
-      "notes": "Local fix. Live hosting verification pending."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
     },
     {
       "id": "international",
@@ -745,46 +741,38 @@
       "id": "shift_applicants",
       "name": "Applicants per shift",
       "group": "Marketplace",
-      "implementation": "local",
+      "implementation": "partial",
       "tests": [
-        "Employer sees applicants for the selected shift"
+        "Employer sees applicants for the selected shift",
+        "Employer reads applicant names from own shift",
+        "Assignment atomically checks both document versions"
       ],
-      "test_status": "passed",
-      "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_status": "not_tested",
+      "test_evidence": null,
       "task": "Allow distinct demo worker profiles to apply once per shift. Show the owning employer the applicants for each shift. Keep other applicants private.",
       "requires": [
         "worker_profile_form",
         "my_company_shifts"
       ],
-      "notes": "Local demo only. No live multi-user database verification."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
     },
     {
       "id": "single_assignment",
       "name": "One worker per shift",
       "group": "Marketplace",
-      "implementation": "local",
+      "implementation": "partial",
       "tests": [
-        "Only one applicant can be assigned per shift"
+        "Only one applicant can be assigned per shift",
+        "Employer reads applicant names from own shift",
+        "Assignment atomically checks both document versions"
       ],
-      "test_status": "passed",
-      "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_status": "not_tested",
+      "test_evidence": null,
       "task": "Let the employer choose exactly one applicant for each shift. Prevent a second acceptance. Test the one-winner rule, rejection and decline.",
       "requires": [
         "shift_applicants"
       ],
-      "notes": "Local demo only. No live multi-user database verification."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
     },
     {
       "id": "upcoming_signed",

@@ -398,7 +398,43 @@ class _MarketplaceState extends State<Marketplace> {
       const Text('Demo acknowledgement only'),
       if(!s.signedBy.contains(employer))TextButton(onPressed:()=>setState((){if(s.sign(employer))notifyRole(!employer,'${s.title}: agreement signed');}),child:Text(employer?'Sign as company':'Sign as worker')),
     ]);
+  final loadingApplicants = <Shift>{};
+  Future<void> showOnlineApplicants(Shift s) async {
+    if (!loadingApplicants.add(s)) return;
+    setState(() {});
+    final store = widget.shiftStore!;
+    try {
+      final names = await store.applicants(s.documentId!);
+      if (!mounted) return;
+      final selected = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Applicants'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (names.isEmpty) const Text('No applicants yet.'),
+          for (final entry in names.entries) ListTile(title: Text(entry.value),
+            trailing: TextButton(onPressed: () => Navigator.pop(ctx, entry.key), child: const Text('Assign')))
+        ])),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      ));
+      if (selected == null || !mounted) return;
+      await store.assignApplicant(s.documentId!, selected);
+      if (mounted) setState(() {
+        s.assigned = names[selected];
+        s.status = ShiftStatus.assigned;
+        notifyRole(false, '${s.title}: assigned');
+      });
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not load or assign applicants. Refresh and retry.')));
+    } finally {
+      if (mounted) setState(() => loadingApplicants.remove(s));
+    }
+  }
+
   Widget? action(Shift s) {
+    if (employer && widget.shiftStore != null && s.documentId != null &&
+        (s.status == ShiftStatus.open || s.status == ShiftStatus.applied)) {
+      return FilledButton(onPressed: loadingApplicants.contains(s) ? null : () => showOnlineApplicants(s),
+          child: const Text('View applicants'));
+    }
     String? label;
     VoidCallback? change;
     if (employer && (s.status == ShiftStatus.accepted || s.status==ShiftStatus.working)) {
