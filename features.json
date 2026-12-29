@@ -8,7 +8,7 @@
       "name": "companies have to create a light profile to apply, for now only name and provide an id on creation",
       "group": "All",
       "implementation": "local",
-      "test_status": "passed",
+      "test_status": "not_tested",
       "notes": "Local sample shifts only. Company IDs last for the marketplace session.",
       "provisional": false,
       "tests": [
@@ -16,9 +16,9 @@
         "Local company profile keeps its ID after a name change"
       ],
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -34,7 +34,13 @@
         "Invalid application paths and missing login make no request"
       ],
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "notes": "Local profile gate plus authenticated Firestore employee profile lookup before application writes. Production login UI and server-side rules not verified."
     },
     {
@@ -48,7 +54,13 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "task": "After a worker applies, show their profile name beside Assign and Reject in the employer view for that shift. Check multiple applicants and the deployed version.",
       "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
     },
@@ -69,11 +81,11 @@
       "tests": [
         "Empty marketplace starts in employee mode"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -89,9 +101,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -116,11 +128,11 @@
         "Retry loads the company profile after a failed read",
         "Company profile refresh retrieves changes"
       ],
-      "test_status": "partial",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -140,11 +152,11 @@
         "Employee profile refresh retrieves changes",
         "Worker can recover a failed profile save and retry"
       ],
-      "test_status": "partial",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -165,11 +177,11 @@
         "Denied shift posts return no document",
         "Shift schedule is saved to Firestore"
       ],
-      "test_status": "partial",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -193,9 +205,9 @@
       ],
       "test_status": "partial",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -231,11 +243,11 @@
         "Empty marketplace starts in employee mode",
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -249,11 +261,11 @@
         "Empty marketplace starts in employee mode",
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -266,11 +278,11 @@
       "tests": [
         "Employer sees assigned worker contact and employee sees business contact"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -286,11 +298,11 @@
         "Empty profile is rejected",
         "Existing employee and company profiles can be edited independently"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -304,11 +316,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -321,11 +333,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -338,11 +350,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -355,11 +367,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -372,11 +384,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -390,11 +402,11 @@
         "Hourly rates and worked-duration gross estimates use cents",
         "Earnings are employee-only and show no payment claim"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -408,11 +420,11 @@
         "Shift posting, application, assignment and attendance",
         "Empty history and role-specific inbox"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -427,11 +439,11 @@
         "Empty profile is rejected",
         "Existing employee and company profiles can be edited independently"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -445,11 +457,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -462,11 +474,11 @@
       "tests": [
         "Employer edits and cancels open shift"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -479,11 +491,11 @@
       "tests": [
         "Employer edits and cancels open shift"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -496,11 +508,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -513,11 +525,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -530,11 +542,11 @@
       "tests": [
         "Employer sees assigned worker contact and employee sees business contact"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -548,11 +560,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -566,11 +578,11 @@
         "Shift posting, application, assignment and attendance",
         "Empty history and role-specific inbox"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -583,11 +595,11 @@
       "tests": [
         "Payment review requires submission and calculates gross"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -605,11 +617,11 @@
       "tests": [
         "Agreement needs both signatures"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -639,11 +651,11 @@
         "Company form validates and edits extended contact details",
         "Extended company details survive a Firestore round trip"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -659,11 +671,11 @@
       "tests": [
         "Worker profile validates, saves and reloads skills and availability"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -679,11 +691,11 @@
       "tests": [
         "Direct posting shows the shift schedule"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -701,11 +713,11 @@
       "tests": [
         "Workers can load and apply for sample shifts"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -723,11 +735,11 @@
       "tests": [
         "Employer list excludes sample shifts"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -748,7 +760,13 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "task": "Allow distinct demo worker profiles to apply once per shift. Show the owning employer the applicants for each shift. Keep other applicants private.",
       "requires": [
         "worker_profile_form",
@@ -767,7 +785,13 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "task": "Let the employer choose exactly one applicant for each shift. Prevent a second acceptance. Test the one-winner rule, rejection and decline.",
       "requires": [
         "shift_applicants"
@@ -782,11 +806,11 @@
       "tests": [
         "Signed shifts remain after starting work"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -804,11 +828,11 @@
       "tests": [
         "Company clock records source and blocks reversed times"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -826,11 +850,11 @@
       "tests": [
         "Worker submits completed hours once"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -846,7 +870,13 @@
       "group": "Platform",
       "implementation": "partial",
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "tests": [
         "Company profile round trips through an authenticated document",
         "Shift edits preserve status and reuse the created document",
@@ -860,7 +890,13 @@
       "name": "Improved marketplace UI/UX",
       "implementation": "partial",
       "test_status": "not_tested",
-      "test_evidence": null,
+      "test_evidence": {
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
+        "source": "Flutter machine test events",
+        "stream_complete": true
+      },
       "tests": [
         "Marketplace search filters sample shifts",
         "Advanced shift filters can be opened and reset"
@@ -878,11 +914,11 @@
       "tests": [
         "Empty profile is rejected"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -896,11 +932,11 @@
         "Shift posting, application, assignment and attendance",
         "Employer edits and cancels open shift"
       ],
-      "test_status": "passed",
+      "test_status": "not_tested",
       "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
+        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
+        "run_id": "52421140111",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
