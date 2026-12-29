@@ -566,6 +566,13 @@ class _MarketplaceState extends State<Marketplace> {
               if (!s.sample) Text('Contact: ${s.contact}'),
               if (s.hourlyRateCents != null) Text('Gross rate: ${euro(s.hourlyRateCents!)} / hour'),
               Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Chip(avatar: Icon(s.status == ShiftStatus.open ? Icons.circle_outlined : Icons.check_circle_outline, size: 16), label: Text('Status: ${s.status.name}'))),
+              if (s.status == ShiftStatus.completed)
+                Text(s.verified ? 'Hours verified' : 'Hours awaiting verification'),
+              if (employer && s.status == ShiftStatus.completed && !s.verified)
+                TextButton(onPressed: () => setState(() {
+                  s.verified = true;
+                  notifyRole(false, '${s.title}: hours verified');
+                }), child: const Text('Verify hours')),
               if (employer && [ShiftStatus.assigned, ShiftStatus.accepted, ShiftStatus.working, ShiftStatus.completed].contains(s.status)) ...[
                 Text('Assigned employee: ${s.assigned ?? worker}'),
                 if (profiles[false] != null && s.assigned == worker)
@@ -597,13 +604,7 @@ class _MarketplaceState extends State<Marketplace> {
               if(employer && s.submitted && !s.paymentReview)
                 FilledButton(onPressed:()=>setState((){if(s.agree())notifyRole(false,'${s.title}: hours agreed');}),child:const Text('Agree and pay')),
               if(s.paymentReview)Text('Payment review • ${s.grossEstimateCents==null?"Rate needed":euro(s.grossEstimateCents!)} • No money sent'),
-              if (s.status == ShiftStatus.completed)
-                Text(s.verified ? 'Hours verified' : 'Hours awaiting verification'),
-              if (employer && s.status == ShiftStatus.completed && !s.verified)
-                TextButton(onPressed: () => setState(() {
-                  s.verified = true;
-                  notifyRole(false, '${s.title}: hours verified');
-                }), child: const Text('Verify hours')),
+
               if (!employer && s.status == ShiftStatus.assigned && s.assigned == worker)
                 TextButton(onPressed: () => setState(() {
                   s.applicants.remove(s.assigned);
