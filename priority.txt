@@ -1,6 +1,6 @@
 firebase_applications
-firebase_employees
 registration
+firebase_employees
 login
 firebase_shifts
 firebase_companies
