@@ -7,7 +7,18 @@ class ApplicationStore {
   final String employee;
   final Future<String> Function() token;
 
-  Future<void> apply(String project, String company, String shift) async {
+  final _inFlight = <(String, String, String), Future<void>>{};
+
+  Future<void> apply(String project, String company, String shift) {
+    final key = (project, company, shift);
+    return _inFlight.putIfAbsent(key, () {
+      return _submit(project, company, shift).whenComplete(() {
+        _inFlight.remove(key);
+      });
+    });
+  }
+
+  Future<void> _submit(String project, String company, String shift) async {
     for (final part in [project, company, shift, employee]) {
       if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(part))
         throw ArgumentError('Invalid application path');

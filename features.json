@@ -175,7 +175,9 @@
         "Application targets one employee document per shift",
         "Duplicate and denied applications do not report success",
         "Invalid application paths and missing login make no request",
-        "Application retry checks existing worker status"
+        "Application retry checks existing worker status",
+        "Concurrent identical applications share one request",
+        "A failed shared application allows a fresh retry"
       ],
       "test_status": "partial",
       "test_evidence": {
