@@ -13,6 +13,44 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 void main() {
+  testWidgets('Company switches isolate posts and leave the worker marketplace shared', (tester) async {
+    await tester.pumpWidget(const L3App());
+    await tapText(tester, 'Employer');
+
+    Future<void> company(String previous, String name) async {
+      await tapText(tester, previous);
+      await fill(tester, [name, 'Essen', 'Germany', '012345']);
+      await tapText(tester, 'Save profile');
+    }
+
+    Future<void> post(String title) async {
+      await tapText(tester, 'Post shift');
+      await fill(tester, [title, 'Essen', 'Germany', '012345']);
+      await tapText(tester, 'Post');
+    }
+
+    await company('Create profile', 'Alpha');
+    await post('Kitchen');
+    await company('Alpha', 'Beta');
+    expect(find.text('Kitchen'), findsNothing);
+    await post('Reception');
+    expect(find.text('Reception'), findsOneWidget);
+    expect(find.text('My shifts (1)'), findsOneWidget);
+
+    await company('Beta', 'Alpha');
+    expect(find.text('Kitchen'), findsOneWidget);
+    expect(find.text('Reception'), findsNothing);
+    await company('Alpha', 'Gamma');
+    expect(find.text('My shifts (0)'), findsOneWidget);
+    expect(find.text('No shifts yet.'), findsOneWidget);
+    expect(find.text('Kitchen'), findsNothing);
+    expect(find.text('Reception'), findsNothing);
+
+    await tapText(tester, 'Employee');
+    expect(find.text('Kitchen'), findsOneWidget);
+    expect(find.text('Reception'), findsOneWidget);
+  });
+
   test('Hourly rates and worked-duration gross estimates use cents', () {
     expect(parseHourlyRate('15,50'), 1550);
     expect(parseHourlyRate('17'), 1700);
