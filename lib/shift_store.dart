@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:http/http.dart' as http;
 
 class ShiftStore {
@@ -11,6 +13,14 @@ class ShiftStore {
   final http.Client client;
   final String project, owner;
   final Future<String> Function() token;
+
+  // Only unresolved creates share an ID. Identical confirmed shifts are distinct.
+  final _uncertain = <String, String>{};
+
+  String _newId() {
+    final random = Random.secure();
+    return 'shift_${base64Url.encode(List.generate(18, (_) => random.nextInt(256)))}';
+  }
 
   Future<String> save(List<String> details, int? cents, {String? id}) async {
     if (id != null && !RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(id))
@@ -35,22 +45,50 @@ class ShiftStore {
       if (id == null) 'status': {'stringValue': 'open'}
     };
     final body = jsonEncode({'fields': fields});
-    final response = id == null
-        ? await client.post(Uri.https('firestore.googleapis.com', path),
-            headers: headers, body: body)
-        : await client.patch(
+    final retryId = id == null ? _uncertain[body] : null;
+    final documentId = id ?? retryId ?? _newId();
+    late http.Response response;
+    if (id == null) {
+      try {
+        response = await client.post(
+            Uri.https('firestore.googleapis.com', path, {'documentId': documentId}),
+            headers: headers,
+            body: body);
+      } on TimeoutException {
+        _uncertain[body] = documentId;
+        rethrow;
+      } on http.ClientException {
+        _uncertain[body] = documentId;
+        rethrow;
+      }
+      if (response.statusCode == 408 || response.statusCode >= 500) {
+        _uncertain[body] = documentId;
+      }
+      // A lost acknowledgement can leave the document already committed.
+      if (retryId != null && response.statusCode == 409) {
+        final data = jsonDecode(response.body);
+        if (data is Map && data['error'] is Map &&
+            data['error']['status'] == 'ALREADY_EXISTS') {
+          _uncertain.remove(body);
+          return retryId;
+        }
+      }
+    } else {
+      response = await client.patch(
             Uri.https('firestore.googleapis.com', '$path/$id', {
               'currentDocument.exists': 'true',
               'updateMask.fieldPaths': fields.keys.toList()
             }),
             headers: headers,
             body: body);
+    }
     if (response.statusCode != 200) throw StateError('Cannot save shift');
     final name = jsonDecode(utf8.decode(response.bodyBytes))['name'] as String;
     final key = name.split('/').last;
     if (name != '${path.substring(4)}/$key' ||
         !RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(key) ||
-        (id != null && id != key)) throw StateError('Invalid document');
+        documentId != key) throw StateError('Invalid document');
+    if (retryId != null) _uncertain.remove(body);
     return key;
   }
 }
