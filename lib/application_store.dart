@@ -38,6 +38,10 @@ class ApplicationStore {
         },
         body: jsonEncode({
           'fields': {
+            'id': {'stringValue': employee},
+            'employeeId': {'stringValue': employee},
+            'shiftId': {'stringValue': shift},
+            'companyId': {'stringValue': company},
             'status': {'stringValue': 'applied'}
           }
         }));

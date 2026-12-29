@@ -44,9 +44,11 @@ class ShiftStore {
           : {'integerValue': cents.toString()},
       if (id == null) 'status': {'stringValue': 'open'}
     };
-    final body = jsonEncode({'fields': fields});
-    final retryId = id == null ? _uncertain[body] : null;
+    final retryKey = jsonEncode({'fields': fields});
+    final retryId = id == null ? _uncertain[retryKey] : null;
     final documentId = id ?? retryId ?? _newId();
+    fields['id'] = {'stringValue': documentId};
+    final body = jsonEncode({'fields': fields});
     late http.Response response;
     if (id == null) {
       try {
@@ -55,21 +57,21 @@ class ShiftStore {
             headers: headers,
             body: body);
       } on TimeoutException {
-        _uncertain[body] = documentId;
+        _uncertain[retryKey] = documentId;
         rethrow;
       } on http.ClientException {
-        _uncertain[body] = documentId;
+        _uncertain[retryKey] = documentId;
         rethrow;
       }
       if (response.statusCode == 408 || response.statusCode >= 500) {
-        _uncertain[body] = documentId;
+        _uncertain[retryKey] = documentId;
       }
       // A lost acknowledgement can leave the document already committed.
       if (retryId != null && response.statusCode == 409) {
         final data = jsonDecode(response.body);
         if (data is Map && data['error'] is Map &&
             data['error']['status'] == 'ALREADY_EXISTS') {
-          _uncertain.remove(body);
+          _uncertain.remove(retryKey);
           return retryId;
         }
       }
@@ -88,7 +90,7 @@ class ShiftStore {
     if (name != '${path.substring(4)}/$key' ||
         !RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(key) ||
         documentId != key) throw StateError('Invalid document');
-    if (retryId != null) _uncertain.remove(body);
+    if (retryId != null) _uncertain.remove(retryKey);
     return key;
   }
 }

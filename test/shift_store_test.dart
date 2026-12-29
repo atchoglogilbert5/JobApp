@@ -40,6 +40,8 @@ void main() {
     final fields = jsonDecode(requests.first.body)['fields'];
     expect(fields['hourlyRateCents']['integerValue'], '1545');
     expect(fields['status']['stringValue'], 'open');
+    expect(fields['id']['stringValue'], id);
+    expect(jsonDecode(requests.last.body)['fields']['id']['stringValue'], id);
     expect(requests.last.method, 'PATCH');
     expect(requests.last.url.path, endsWith('/companies/owner/shifts/$id'));
     expect(requests.last.url.queryParametersAll['updateMask.fieldPaths'],

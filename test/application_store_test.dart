@@ -66,6 +66,7 @@ void main() {
     expect(r.url.path, endsWith('/companies/company/shifts/job/applications'));
     expect(r.url.queryParameters['documentId'], 'worker');
     expect(jsonDecode(r.body)['fields']['status']['stringValue'], 'applied');
+    expect(jsonDecode(r.body)['fields']['id']['stringValue'], r.url.queryParameters['documentId']);
   });
   test('Duplicate and denied applications do not report success', () async {
     for (final code in [403, 409]) {

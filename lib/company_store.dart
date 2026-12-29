@@ -56,10 +56,11 @@ sealed class ProfileStore {
       throw ArgumentError('Incomplete profile');
     }
     final response = await client.patch(
-        document.replace(queryParameters: {'updateMask.fieldPaths': columns}),
+        document.replace(queryParameters: {'updateMask.fieldPaths': [...columns, 'id']}),
         headers: await headers(),
         body: jsonEncode({
           'fields': {
+            'id': {'stringValue': uid},
             for (var i = 0; i < columns.length; i++)
               columns[i]: {'stringValue': values[i].trim()}
           }

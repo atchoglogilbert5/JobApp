@@ -52,7 +52,7 @@ void main() {
     final client = MockClient((request) async {
       if (request.method == 'PATCH') {
         expect(request.url.queryParametersAll['updateMask.fieldPaths'],
-            [...CompanyStore.keys, ...CompanyStore.extra]);
+            [...CompanyStore.keys, ...CompanyStore.extra, 'id']);
         body = request.body;
       }
       return http.Response(body!, 200);
@@ -140,9 +140,10 @@ void main() {
       expect(r.url.path, endsWith('/companies/owner'));
       if (r.method == 'PATCH') {
         expect(r.url.queryParametersAll['updateMask.fieldPaths'],
-            CompanyStore.keys);
+            [...CompanyStore.keys, 'id']);
         body = r.body;
         expect(jsonDecode(body!)['fields']['city']['stringValue'], 'Köln');
+        expect(jsonDecode(body!)['fields']['id']['stringValue'], 'owner');
       }
       return http.Response(body ?? '{}', body == null ? 404 : 200,
           headers: {'content-type': 'application/json; charset=utf-8'});

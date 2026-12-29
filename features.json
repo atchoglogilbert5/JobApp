@@ -855,6 +855,20 @@
         "company_clock"
       ],
       "notes": "Local demo only. No live signatures, payment transfers or production verification."
+    },
+    {
+      "id": "universal_database_ids",
+      "name": "Universal database IDs on creation",
+      "group": "Platform",
+      "implementation": "partial",
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "tests": [
+        "Company profile round trips through an authenticated document",
+        "Shift edits preserve status and reuse the created document",
+        "Application targets one employee document per shift"
+      ],
+      "notes": "All existing Firestore write stores now persist explicit IDs matching document keys. Existing legacy records, production authentication and server-side enforcement remain unverified."
     }
   ],
   "maintenance_tests": [
