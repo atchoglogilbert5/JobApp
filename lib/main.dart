@@ -18,7 +18,8 @@ class L3App extends StatelessWidget {
 enum ShiftStatus { open, applied, assigned, accepted, working, completed, cancelled }
 
 class Shift {
-  Shift(this.title, this.location, this.country, this.contact, {this.hourlyRateCents});
+  Shift(this.title, this.location, this.country, this.contact, {this.hourlyRateCents, this.companyKey});
+  final (String?, String?)? companyKey;
   String title, location, country, contact;
   String? documentId;
   String? schedule;
@@ -108,7 +109,27 @@ class _MarketplaceState extends State<Marketplace> {
   final profiles = <bool, List<String>>{};
   final shifts = <Shift>[];
   String get worker => profiles[false]?.first ?? widget.applicationStore?.employee ?? 'Demo employee';
-  List<Shift> get visibleShifts => employer ? shifts.where((s) => !s.sample).toList() : shifts;
+  (String?, String?)? get currentCompany {
+    final company = widget.companyStore;
+    final store = widget.shiftStore;
+    if (company != null) {
+      if (store != null &&
+          (store.project != company.project || store.owner != company.uid)) {
+        return null;
+      }
+      return (company.project, company.uid);
+    }
+    if (store != null) return (store.project, store.owner);
+    // Local profiles have no UID. Keep anonymous posts in a separate scope.
+    return (null, profiles[true]?.first);
+  }
+
+  List<Shift> get visibleShifts {
+    if (!employer) return shifts;
+    final owner = currentCompany;
+    if (owner == null) return const [];
+    return shifts.where((s) => !s.sample && s.companyKey == owner).toList();
+  }
   void sampleShifts() {
     if (shifts.any((s) => s.sample)) return;
     setState(() {
@@ -240,13 +261,15 @@ class _MarketplaceState extends State<Marketplace> {
   }
   bool savingShift = false;
   Future<void> addShift([Shift? existing]) async {
+    final owner = currentCompany;
+    if (owner == null || (existing != null && existing.companyKey != owner)) return;
     final result = await editFields(existing == null ? 'Post a shift' : 'Edit shift',
       existing == null ? 'Post' : 'Save shift',
       ['Job title', 'City / location', 'Country', 'Business contact number', 'Gross EUR/hour (optional)', 'Date and time (optional)'],
       existing == null ? ['', '', 'Germany', '', ''] :
         [existing.title, existing.location, existing.country, existing.contact,
           existing.hourlyRateCents == null ? '' : (existing.hourlyRateCents! / 100).toStringAsFixed(2), existing.schedule ?? '']);
-    if (!mounted || result == null || savingShift) return;
+    if (!mounted || result == null || savingShift || owner != currentCompany) return;
     final store = widget.shiftStore;
     String? id;
     if (store != null) {
@@ -264,7 +287,7 @@ class _MarketplaceState extends State<Marketplace> {
     if (!mounted) return;
     setState(() {
       if (existing == null) {
-        shifts.add(Shift(result[0], result[1], result[2], result[3], hourlyRateCents: parseHourlyRate(result[4]))..documentId = id..schedule = result[5]);
+        shifts.add(Shift(result[0], result[1], result[2], result[3], companyKey: owner, hourlyRateCents: parseHourlyRate(result[4]))..documentId = id..schedule = result[5]);
       } else {
         existing.schedule = result[5];
         existing.title = result[0];
@@ -437,7 +460,7 @@ class _MarketplaceState extends State<Marketplace> {
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
       IconButton(tooltip: 'Notifications', onPressed: showInbox, icon: const Icon(Icons.notifications_outlined)),
     ]),
-    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: savingShift ? null : () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
+    floatingActionButton: employer ? FloatingActionButton.extended(onPressed: savingShift || currentCompany == null ? null : () => addShift(), icon: const Icon(Icons.add), label: const Text('Post shift')) : null,
     body: SafeArea(child: Column(children: [
       const Padding(padding: EdgeInsets.all(8), child: Text('Local demo • no live accounts or bookings')),
       SegmentedButton<bool>(segments: const [

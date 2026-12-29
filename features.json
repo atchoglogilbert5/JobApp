@@ -4,6 +4,16 @@
   "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
   "features": [
     {
+      "id": "backlog_478cd462a34b4fe29ddfd05939051fba",
+      "name": "Companies see only the shifts they posted",
+      "group": "Employer",
+      "implementation": "local",
+      "test_status": "not_tested",
+      "tests": ["Company switches isolate posts and leave the worker marketplace shared"],
+      "provisional": false,
+      "task": "Scope the company shift list to the current company. Never show another company’s shifts, including after switching companies. Keep the worker marketplace unchanged. Test with two companies and an empty company account."
+    },
+    {
       "id": "bug_2_profile_required",
       "name": "#bug 2 Require worker profile or login to apply",
       "group": "Employee",
