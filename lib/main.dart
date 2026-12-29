@@ -457,7 +457,31 @@ class _MarketplaceState extends State<Marketplace> {
       if (employer) Text('My shifts (${shown.length})')
       else if (widget.shiftStore == null && !shifts.any((s) => s.sample))
         TextButton(onPressed: sampleShifts, child: const Text('Load sample shifts')),
-      Expanded(child: shown.isEmpty ? const Center(child: Text('No shifts yet.')) : ListView.builder(
+      Expanded(child: shown.isEmpty ? Center(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, employer ? 88 : 16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            CircleAvatar(
+              radius: 26,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+              child: Icon(employer ? Icons.add_business_outlined : Icons.event_note),
+            ),
+            const SizedBox(height: 12),
+            Text('No shifts yet.', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(
+              employer
+                  ? 'Select Post shift to add your first opening.'
+                  : widget.shiftStore == null && !shifts.any((s) => s.sample)
+                      ? 'Load sample shifts to explore available work.'
+                      : 'Check back here for new openings.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ]),
+        ),
+      ) : ListView.builder(
         padding: const EdgeInsets.all(16), itemCount: shown.length, itemBuilder: (context, i) {
           final s = shown[i];
           return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(

@@ -39,6 +39,21 @@ void main() {
     await tapText(tester, 'Employer');
     expect(find.byTooltip('Earnings'), findsNothing);
   });
+  testWidgets('Empty marketplace guidance follows the selected role', (tester) async {
+    await tester.pumpWidget(const L3App());
+    final employeeHint = find.text('Load sample shifts to explore available work.');
+    final employerHint = find.text('Select Post shift to add your first opening.');
+    expect(employeeHint, findsOneWidget);
+    expect(employerHint, findsNothing);
+    await tapText(tester, 'Employer');
+    expect(employeeHint, findsNothing);
+    expect(employerHint, findsOneWidget);
+    expect(find.text('Post shift'), findsOneWidget);
+    await tapText(tester, 'Employee');
+    await tapText(tester, 'Load sample shifts');
+    expect(employeeHint, findsNothing);
+    expect(find.text('No shifts yet.'), findsNothing);
+  });
   testWidgets('Empty marketplace starts in employee mode', (tester) async {
     await tester.pumpWidget(const L3App());
     expect(find.text('No shifts yet.'), findsOneWidget);
