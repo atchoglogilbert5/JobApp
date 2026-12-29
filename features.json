@@ -41,7 +41,7 @@
         "source": "Flutter machine test events",
         "stream_complete": true
       },
-      "notes": "Local profile gate plus authenticated Firestore employee profile lookup before application writes. Production login UI and server-side rules not verified."
+      "notes": "Local profile gate plus authenticated Firestore employee profile lookup before application writes. Production login UI and server-side rules not verified. Historical CI passed: https://github.com/atchoglogilbert5/l3pl/actions/runs/52420608196; current revision pending."
     },
     {
       "id": "bug_applicant_names",
@@ -54,15 +54,9 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": {
-        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
-        "run_id": "52421140111",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_evidence": null,
       "task": "After a worker applies, show their profile name beside Assign and Reject in the employer view for that shift. Check multiple applicants and the deployed version.",
-      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification. Previous assignment CI blocked by malformed source; repair submitted, retest pending."
     },
     {
       "id": "international",
@@ -760,19 +754,13 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": {
-        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
-        "run_id": "52421140111",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_evidence": null,
       "task": "Allow distinct demo worker profiles to apply once per shift. Show the owning employer the applicants for each shift. Keep other applicants private.",
       "requires": [
         "worker_profile_form",
         "my_company_shifts"
       ],
-      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification. Previous assignment CI blocked by malformed source; repair submitted, retest pending."
     },
     {
       "id": "single_assignment",
@@ -785,18 +773,12 @@
         "Assignment atomically checks both document versions"
       ],
       "test_status": "not_tested",
-      "test_evidence": {
-        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
-        "run_id": "52421140111",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_evidence": null,
       "task": "Let the employer choose exactly one applicant for each shift. Prevent a second acceptance. Test the one-winner rule, rejection and decline.",
       "requires": [
         "shift_applicants"
       ],
-      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification."
+      "notes": "Authenticated employer applicant list and atomic version-checked assignment added. Legacy names, deployed authentication and security rules require verification. Previous assignment CI blocked by malformed source; repair submitted, retest pending."
     },
     {
       "id": "upcoming_signed",
@@ -882,7 +864,7 @@
         "Shift edits preserve status and reuse the created document",
         "Application targets one employee document per shift"
       ],
-      "notes": "All existing Firestore write stores now persist explicit IDs matching document keys. Existing legacy records, production authentication and server-side enforcement remain unverified."
+      "notes": "All existing Firestore write stores now persist explicit IDs matching document keys. Existing legacy records, production authentication and server-side enforcement remain unverified. Historical CI passed: https://github.com/atchoglogilbert5/l3pl/actions/runs/52420469412; current revision pending."
     },
     {
       "id": "marketplace_ui_ux",
@@ -890,19 +872,13 @@
       "name": "Improved marketplace UI/UX",
       "implementation": "partial",
       "test_status": "not_tested",
-      "test_evidence": {
-        "commit": "4b125ee049d51bce5dc2d6e36739a2cc0a8e9d6f",
-        "run_id": "52421140111",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421140111",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
+      "test_evidence": null,
       "tests": [
         "Marketplace search filters sample shifts",
         "Advanced shift filters can be opened and reset"
       ],
       "task": "Improve responsive layout, visual hierarchy, shift cards, profile and applicant views, loading states, and location/date/pay/status filters while preserving existing behavior.",
-      "notes": "Responsive layout, theme, search, status filter, empty states, role headings, minimum pay, scheduled-only and pay sorting implemented. Exact calendar date filters and full visual verification pending."
+      "notes": "Responsive layout, theme, search, status filter, empty states, role headings, minimum pay, scheduled-only and pay sorting implemented. Exact calendar date filters and full visual verification pending. Previous assignment CI blocked by malformed source; repair submitted, retest pending."
     }
   ],
   "maintenance_tests": [
