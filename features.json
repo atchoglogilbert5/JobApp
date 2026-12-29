@@ -102,7 +102,9 @@
         "Company writes reject missing login and access denial",
         "Company profile loads in employer mode",
         "Retry loads the company profile after a failed read",
-        "Company profile refresh retrieves changes"
+        "Company profile refresh retrieves changes",
+        "Company profile retains failed edits until retry succeeds",
+        "Changing company store clears a failed profile draft"
       ],
       "test_status": "partial",
       "test_evidence": {
