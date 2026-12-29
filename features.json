@@ -4,6 +4,16 @@
   "source": "Run 06: Firebase web hosting preparation. Test status evidence is maintained by CI.",
   "features": [
     {
+      "id": "backlog_88d8b0fcc7974f04844e70046f33edeb",
+      "group": "All",
+      "name": "better ui on the marketplace app",
+      "implementation": "local",
+      "tests": [
+        "Empty marketplace guidance follows the selected role"
+      ],
+      "test_status": "not_tested",
+      "test_evidence": null
+    },    {
       "id": "bug_2_profile_required",
       "name": "#bug 2 Require worker profile or login to apply",
       "group": "Employee",
@@ -855,6 +865,7 @@
         "stream_complete": true
       }
     },
+
     {
       "id": "shift_lifecycle_tests",
       "group": "Platform",
