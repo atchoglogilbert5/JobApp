@@ -16,9 +16,9 @@
         "Local company profile keeps its ID after a name change"
       ],
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -35,9 +35,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -55,9 +55,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -83,9 +83,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -101,9 +101,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -130,9 +130,9 @@
       ],
       "test_status": "partial",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -154,9 +154,9 @@
       ],
       "test_status": "partial",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -179,9 +179,9 @@
       ],
       "test_status": "partial",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -205,9 +205,9 @@
       ],
       "test_status": "partial",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -243,11 +243,11 @@
         "Empty marketplace starts in employee mode",
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -261,11 +261,11 @@
         "Empty marketplace starts in employee mode",
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -280,9 +280,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -300,9 +300,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -316,11 +316,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -333,11 +333,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -350,11 +350,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -367,11 +367,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -384,11 +384,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -404,9 +404,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -420,11 +420,11 @@
         "Shift posting, application, assignment and attendance",
         "Empty history and role-specific inbox"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -441,9 +441,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -457,11 +457,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -476,9 +476,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -493,9 +493,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -508,11 +508,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -525,11 +525,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -544,9 +544,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -560,11 +560,11 @@
       "tests": [
         "Shift posting, application, assignment and attendance"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -578,11 +578,11 @@
         "Shift posting, application, assignment and attendance",
         "Empty history and role-specific inbox"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -597,9 +597,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -619,9 +619,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -653,9 +653,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -673,9 +673,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -693,9 +693,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -715,9 +715,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -737,9 +737,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -761,9 +761,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -786,9 +786,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -808,9 +808,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -830,9 +830,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -852,9 +852,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -871,9 +871,9 @@
       "implementation": "partial",
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -891,9 +891,9 @@
       "implementation": "partial",
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       },
@@ -916,9 +916,9 @@
       ],
       "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
@@ -932,11 +932,11 @@
         "Shift posting, application, assignment and attendance",
         "Employer edits and cancels open shift"
       ],
-      "test_status": "failed",
+      "test_status": "passed",
       "test_evidence": {
-        "commit": "3fd45cb14e4fb00687556cc0173c5ba00a666e41",
-        "run_id": "52421361504",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52421361504",
+        "commit": "50586fc3671be55413cb620408a23db903483281",
+        "run_id": "52422013237",
+        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52422013237",
         "source": "Flutter machine test events",
         "stream_complete": true
       }
