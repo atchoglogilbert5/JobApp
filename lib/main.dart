@@ -351,11 +351,16 @@ class _MarketplaceState extends State<Marketplace> {
         const SnackBar(content: Text('This shift is not available online.')));
       return;
     }
-    if (applying.contains(s) || s.status != ShiftStatus.open) return;
+    if (profiles[false] == null || busy.contains(false)) return;
+    if (widget.employeeStore == null || widget.employeeStore!.uid != store.employee || widget.employeeStore!.project != source.project) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in with your worker profile before applying.')));
+      return;
+    }
+    if (applying.contains(s) || (s.status != ShiftStatus.open && s.status != ShiftStatus.applied)) return;
     setState(() => applying.add(s));
     try {
       await store.apply(source.project, source.owner, id);
-      if (!mounted || s.status != ShiftStatus.open) return;
+      if (!mounted || (s.status != ShiftStatus.open && s.status != ShiftStatus.applied)) return;
       setState(() {
         s.apply(worker);
         notifyRole(true, '${s.title}: applied');
@@ -426,7 +431,7 @@ class _MarketplaceState extends State<Marketplace> {
           continue open;
         open:
         case ShiftStatus.open:
-          if (profiles[false] == null && widget.applicationStore == null) {
+          if (profiles[false] == null) {
             return FilledButton(onPressed:busy.contains(false)?null:editProfile,child:const Text('Apply'));
           }
           if (widget.applicationStore != null) {

@@ -27,19 +27,15 @@
       "id": "bug_2_profile_required",
       "name": "#bug 2 Require worker profile or login to apply",
       "group": "Employee",
-      "implementation": "local",
+      "implementation": "partial",
       "tests": [
-        "Guests must create a worker profile before applying"
+        "Guests must create a worker profile before applying",
+        "Missing worker profile prevents application writes",
+        "Invalid application paths and missing login make no request"
       ],
-      "test_status": "passed",
-      "test_evidence": {
-        "commit": "f65730488d1bb2b4207e9134b7f8ea7bed1b8eea",
-        "run_id": "52419575220",
-        "run_url": "https://github.com/atchoglogilbert5/l3pl/actions/runs/52419575220",
-        "source": "Flutter machine test events",
-        "stream_complete": true
-      },
-      "notes": "Local worker profile required. No login provider enabled."
+      "test_status": "not_tested",
+      "test_evidence": null,
+      "notes": "Local profile gate plus authenticated Firestore employee profile lookup before application writes. Production login UI and server-side rules not verified."
     },
     {
       "id": "bug_applicant_names",

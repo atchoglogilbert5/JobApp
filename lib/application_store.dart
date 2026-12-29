@@ -25,6 +25,13 @@ class ApplicationStore {
     }
     final auth = await token();
     if (auth.trim().isEmpty) throw StateError('Sign in required');
+    final profile = await client.get(
+        Uri.https('firestore.googleapis.com',
+            '/v1/projects/$project/databases/(default)/documents/employees/$employee'),
+        headers: {'Authorization': 'Bearer $auth'});
+    if (profile.statusCode != 200) throw StateError('Worker profile required');
+    final name = jsonDecode(profile.body)['fields']?['name']?['stringValue'];
+    if (name is! String || name.trim().isEmpty) throw StateError('Worker profile required');
     final response = await client.post(
         Uri.https(
             'firestore.googleapis.com',
