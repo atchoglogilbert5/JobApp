@@ -126,7 +126,10 @@
         "Employee reads and edits stay in the employee document",
         "Denied employee save keeps the previous profile",
         "Employee profile refresh retrieves changes",
-        "Worker can recover a failed profile save and retry"
+        "Worker can recover a failed profile save and retry",
+        "Malformed employee profile fields throw FormatException",
+        "Employee reads preserve optional field positions",
+        "Shared profile parser preserves valid company reads"
       ],
       "test_status": "partial",
       "test_evidence": {

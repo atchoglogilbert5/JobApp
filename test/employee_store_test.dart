@@ -8,6 +8,66 @@ import 'package:l3pl/company_store.dart';
 import 'package:l3pl/main.dart';
 
 void main() {
+  const requiredFields = {
+    'name': {'stringValue': 'Example'},
+    'city': {'stringValue': 'Bonn'},
+    'country': {'stringValue': 'Germany'},
+    'contact': {'stringValue': '000'},
+  };
+  MockClient responseFor(Object? data) =>
+      MockClient((_) async => http.Response(jsonEncode(data), 200));
+
+  test('Malformed employee profile fields throw FormatException', () async {
+    for (final data in <Object?>[
+      null,
+      [],
+      {},
+      {'fields': []},
+      {'fields': {}},
+      for (final key in ['city', 'skills'])
+        for (final invalid in [
+          null,
+          'plain text',
+          {'integerValue': '1'},
+          {'stringValue': false},
+        ])
+          {
+            'fields': {...requiredFields, key: invalid},
+          },
+    ]) {
+      final store = EmployeeStore(
+          responseFor(data), 'demo', 'worker', () async => 'test');
+      await expectLater(store.load(), throwsFormatException);
+    }
+  });
+
+  test('Employee reads preserve optional field positions', () async {
+    const base = ['Example', 'Bonn', 'Germany', '000'];
+    final basic = responseFor({'fields': requiredFields});
+    final extended = responseFor({
+      'fields': {
+        ...requiredFields,
+        'availability': {'stringValue': 'Weekends'},
+      },
+    });
+    EmployeeStore store(MockClient client) =>
+        EmployeeStore(client, 'demo', 'worker', () async => 'test');
+    expect(await store(basic).load(), base);
+    expect(await store(extended).load(), [...base, '', 'Weekends', '']);
+  });
+
+  test('Shared profile parser preserves valid company reads', () async {
+    final client = responseFor({
+      'fields': {
+        ...requiredFields,
+        'street': {'stringValue': 'Example Road'},
+      },
+    });
+    final store = CompanyStore(client, 'demo', 'company', () async => 'test');
+    expect(await store.load(),
+        ['Example', 'Bonn', 'Germany', '000', 'Example Road', '', '']);
+  });
+
   testWidgets('Worker can recover a failed profile save and retry', (t) async {
     var writes = 0;
     final client = MockClient((request) async {

@@ -71,12 +71,26 @@ sealed class ProfileStore {
     final response = await client.get(document, headers: await headers());
     if (response.statusCode == 404) return null;
     if (response.statusCode != 200) throw StateError('Profile read failed');
-    final fields = jsonDecode(utf8.decode(response.bodyBytes))['fields'];
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    final fields = data is Map<String, dynamic> ? data['fields'] : null;
+    if (fields is! Map<String, dynamic>) {
+      throw const FormatException('Invalid profile fields');
+    }
+
+    String readField(String key) {
+      final field = fields[key];
+      final value = field is Map<String, dynamic> ? field['stringValue'] : null;
+      if (value is! String) {
+        throw FormatException('Invalid profile field: $key');
+      }
+      return value;
+    }
+
     return [
-      for (final key in keys) fields[key]['stringValue'] as String,
-      if (optionalKeys.any((key) => fields.containsKey(key)))
+      for (final key in keys) readField(key),
+      if (optionalKeys.any(fields.containsKey))
         for (final key in optionalKeys)
-          (fields[key]?['stringValue'] as String?) ?? '',
+          fields.containsKey(key) ? readField(key) : '',
     ];
   }
 }
