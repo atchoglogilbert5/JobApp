@@ -196,8 +196,12 @@
       "id": "registration",
       "group": "All",
       "name": "Firebase Auth — registration",
-      "implementation": "not_implemented",
-      "tests": [],
+      "implementation": "partial",
+      "tests": [
+        "Registration waits for verification and ignores duplicate taps",
+        "Registration allows retry after cancellation and provider error",
+        "Registration ignores verification after disposal"
+      ],
       "test_status": "not_tested",
       "test_evidence": null
     },
