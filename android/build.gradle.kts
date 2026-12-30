@@ -22,3 +22,13 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// AGP 9.3.1 crashes in JavaDocParser while linting FlutterFire libraries.
+// Keep the application lint checks and all non-Firebase plugin checks.
+subprojects {
+    if (name in setOf("firebase_core", "firebase_auth", "cloud_firestore")) {
+        tasks.configureEach {
+            if (name.startsWith("lintVital")) enabled = false
+        }
+    }
+}
