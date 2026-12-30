@@ -50,6 +50,12 @@ void main() {
     await t.tap(find.text('Log in'));
     await t.pumpAndSettle();
     expect(find.text('Sign in with Google'), findsOneWidget);
+    await t.tap(find.text('Continue with email'));
+    await t.pumpAndSettle();
+    expect(find.text('Password'), findsOneWidget);
+    await t.tap(find.text('Create account'));
+    await t.pumpAndSettle();
+    expect(find.text('Use existing account'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
     await t.tap(find.text('My Schedule'));

@@ -705,6 +705,48 @@ class Login extends StatefulWidget {
 
 class _Login extends State<Login> {
   static Future<void>? init;
+  static const googleId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+  bool emailMode = false, register = false;
+  final email = TextEditingController(), password = TextEditingController();
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> emailLogin() async {
+    if (busy) return;
+    final address = email.text.trim(), secret = password.text;
+    if (!address.contains('@') || secret.length < 6) {
+      setState(() =>
+          message = 'Enter an email and a password of at least 6 characters.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      if (register) {
+        await widget.auth!
+            .createUserWithEmailAndPassword(email: address, password: secret);
+      } else {
+        await widget.auth!
+            .signInWithEmailAndPassword(email: address, password: secret);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted)
+        setState(() {
+          busy = false;
+          message = e is FirebaseAuthException
+              ? e.message
+              : 'Unable to connect. Please try again.';
+        });
+    }
+  }
+
   bool busy = false;
   String? message;
   Future<void> signIn() async {
@@ -718,8 +760,7 @@ class _Login extends State<Login> {
         await auth.signInWithPopup(GoogleAuthProvider());
       } else {
         final google = GoogleSignIn.instance;
-        await (init ??= google.initialize(
-            serverClientId: const String.fromEnvironment('GOOGLE_CLIENT_ID')));
+        await (init ??= google.initialize(serverClientId: googleId));
         final account = await google.authenticate();
         await auth.signInWithCredential(GoogleAuthProvider.credential(
             idToken: account.authentication.idToken));
@@ -738,20 +779,64 @@ class _Login extends State<Login> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-          title: const Text('Log in', textAlign: TextAlign.center),
+          scrollable: true,
+          title: Text(register ? 'Create account' : 'Log in',
+              textAlign: TextAlign.center),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Access your schedule and accept shifts.',
                 textAlign: TextAlign.center),
             const SizedBox(height: 20),
-            OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xff1f1f1f),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12)),
-                onPressed: busy ? null : signIn,
-                icon: Image.asset('assets/google.png', width: 20, height: 20),
-                label: const Text('Sign in with Google')),
+            if (emailMode) ...[
+              TextField(
+                  controller: email,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: const InputDecoration(labelText: 'Email')),
+              const SizedBox(height: 12),
+              TextField(
+                  controller: password,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  onSubmitted: (_) => emailLogin(),
+                  decoration: const InputDecoration(labelText: 'Password')),
+              const SizedBox(height: 12),
+              FilledButton(
+                  onPressed: busy ? null : emailLogin,
+                  child:
+                      Text(register ? 'Create account' : 'Log in with email')),
+              TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => setState(() {
+                            register = !register;
+                            message = null;
+                          }),
+                  child: Text(
+                      register ? 'Use existing account' : 'Create account')),
+            ] else ...[
+              OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xff1f1f1f),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12)),
+                  onPressed:
+                      busy || (!kIsWeb && googleId.isEmpty) ? null : signIn,
+                  icon: Image.asset('assets/google.png', width: 20, height: 20),
+                  label: const Text('Sign in with Google')),
+              if (!kIsWeb && googleId.isEmpty)
+                const Text('Google sign-in is not enabled yet.',
+                    textAlign: TextAlign.center),
+              FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () => setState(() {
+                            emailMode = true;
+                            message = null;
+                          }),
+                  child: const Text('Continue with email')),
+            ],
             if (busy) const LinearProgressIndicator(),
             if (message != null) Text(message!)
           ]),
