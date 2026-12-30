@@ -1,0 +1,52 @@
+name: Android release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jobapp-android
+  cancel-in-progress: false
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.4'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Build signed universal APK
+        env:
+          JOBAPP_KEYSTORE: ${{ secrets.JOBAPP_KEYSTORE }}
+          JOBAPP_PASSWORD: ${{ secrets.JOBAPP_PASSWORD }}
+        run: |
+          export JOBAPP_KEY_PATH="$RUNNER_TEMP/jobapp.p12"
+          trap 'rm -f "$JOBAPP_KEY_PATH"' EXIT
+          umask 077
+          printf '%s' "$JOBAPP_KEYSTORE" | base64 --decode > "$JOBAPP_KEY_PATH"
+          unset JOBAPP_KEYSTORE
+          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+          cp build/app/outputs/flutter-apk/app-release.apk JobApp.apk
+      - name: Check signing certificate and generate checksum
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs JobApp.apk | tee signing.txt
+          grep -Fi 'certificate SHA-256 digest: 42ee6e5cf704fcd95ab014acdc72d080ab7ee0b93464b4271985d0271a0f364c' signing.txt
+          sha256sum JobApp.apk > JobApp.apk.sha256
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" JobApp.apk JobApp.apk.sha256 --target "$GITHUB_SHA" --latest --title "JobApp Android #$GITHUB_RUN_NUMBER" --notes "Universal Android APK built from $GITHUB_SHA."
