@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:job_app/main.dart';
+import 'package:job_app/marketplace.dart';
 
 void main() {
   testWidgets('Company applications require a name and issue an ID before applying',

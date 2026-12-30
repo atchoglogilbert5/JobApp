@@ -27,9 +27,11 @@ jobs:
           flutter-version: '3.50.4'
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - run: flutter test test/worker_test.dart
       - name: Build signed universal APK
         env:
           JOBAPP_KEYSTORE: ${{ secrets.JOBAPP_KEYSTORE }}
+          FB_CONFIG: ${{ secrets.JOBAPP_FIREBASE }}
           JOBAPP_PASSWORD: ${{ secrets.JOBAPP_PASSWORD }}
         run: |
           export JOBAPP_KEY_PATH="$RUNNER_TEMP/jobapp.p12"
@@ -37,7 +39,8 @@ jobs:
           umask 077
           printf '%s' "$JOBAPP_KEYSTORE" | base64 --decode > "$JOBAPP_KEY_PATH"
           unset JOBAPP_KEYSTORE
-          flutter build apk --release --build-number="$GITHUB_RUN_NUMBER"
+          printf '%s' "$FB_CONFIG" > "$RUNNER_TEMP/firebase.json"
+          flutter build apk --dart-define-from-file="$RUNNER_TEMP/firebase.json" --release --build-number="$GITHUB_RUN_NUMBER"
           cp build/app/outputs/flutter-apk/app-release.apk JobApp.apk
       - name: Check signing certificate and generate checksum
         run: |
@@ -50,3 +53,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "android-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" JobApp.apk JobApp.apk.sha256 --target "$GITHUB_SHA" --latest --title "JobApp Android #$GITHUB_RUN_NUMBER" --notes "Universal Android APK built from $GITHUB_SHA."
+
+

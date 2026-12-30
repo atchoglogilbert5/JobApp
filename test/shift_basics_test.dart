@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:job_app/main.dart';
+import 'package:job_app/marketplace.dart';
 import 'marketplace_test.dart' show fill, tapText;
 
 void main() {
