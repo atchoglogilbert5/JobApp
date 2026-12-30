@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 
 void main() {
   testWidgets('Advanced shift filters can be opened and reset', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tester.tap(find.text('Load sample shifts'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Advanced filters'));
@@ -16,7 +16,7 @@ void main() {
     expect(find.text('Sample • Café service'), findsOneWidget);
   });
   testWidgets('Marketplace search filters sample shifts', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tester.tap(find.text('Load sample shifts'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('shift-search')), 'Bonn');

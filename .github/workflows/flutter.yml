@@ -70,7 +70,7 @@ jobs:
             exit 0
           fi
           cp /tmp/feature-status/features.json features.json
-          git config user.name "L3+ CI"
+          git config user.name "JobApp CI"
           git config user.email "actions@users.noreply.github.com"
           git add features.json
           git diff --cached --quiet && exit 0

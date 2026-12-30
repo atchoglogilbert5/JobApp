@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 
 Future<void> fill(WidgetTester tester, List<String> values) async {
   for (var i = 0; i < values.length; i++) {
@@ -29,7 +29,7 @@ void main() {
     expect(shift.grossEstimateCents, isNull);
   });
   testWidgets('Earnings are employee-only and show no payment claim', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tester.tap(find.byTooltip('Earnings'));
     await tester.pumpAndSettle();
     expect(find.text('Verified gross estimate: €0.00'), findsOneWidget);
@@ -40,12 +40,12 @@ void main() {
     expect(find.byTooltip('Earnings'), findsNothing);
   });
   testWidgets('Empty marketplace starts in employee mode', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     expect(find.text('No shifts yet.'), findsOneWidget);
     expect(find.text('Post shift'), findsNothing);
   });
   testWidgets('Employee and company profiles remain separate', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Create profile');
     await fill(tester, ['Demo Worker', 'Essen', 'Germany', '012345']);
     await tapText(tester, 'Save profile');
@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Demo Worker'), findsOneWidget);
   });
   testWidgets('Existing employee and company profiles can be edited independently', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Create profile');
     await fill(tester, ['Worker', 'Essen', 'Germany', '012345']);
     await tapText(tester, 'Save profile');
@@ -81,7 +81,7 @@ void main() {
     expect(find.text('Updated worker'), findsOneWidget);
   });
   testWidgets('Employer sees assigned worker contact and employee sees business contact', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Create profile');
     await fill(tester, ['Demo Worker', 'Essen', 'Germany', '012345']);
     await tapText(tester, 'Save profile');
@@ -105,7 +105,7 @@ void main() {
     expect(find.text('Contact: 098765'), findsOneWidget);
   });
   testWidgets('Shift posting, application, assignment and attendance', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Employer');
     await tapText(tester, 'Post shift');
     await fill(tester, ['Event service', 'Essen', 'Germany', '012345']);
@@ -154,7 +154,7 @@ void main() {
     await tapText(tester, 'Close');
   });
   testWidgets('Employer edits and cancels open shift', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Employer');
     await tapText(tester, 'Post shift');
     await fill(tester, ['Service', 'Essen', 'Germany', '012345']);
@@ -169,7 +169,7 @@ void main() {
     expect(find.text('Apply'), findsNothing);
   });
   testWidgets('Empty history and role-specific inbox', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tester.tap(find.byTooltip('Work history'));
     await tester.pumpAndSettle();
     expect(find.text('No completed shifts yet.'), findsOneWidget);
@@ -182,7 +182,7 @@ void main() {
     expect(find.byTooltip('Work history'), findsNothing);
   });
   testWidgets('Empty profile is rejected', (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tapText(tester, 'Create profile');
     await tapText(tester, 'Save profile');
     expect(find.text('Required'), findsNWidgets(4));

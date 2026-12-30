@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:l3pl/main.dart';
-import 'package:l3pl/company_store.dart';
+import 'package:job_app/main.dart';
+import 'package:job_app/company_store.dart';
 
 void main() {
   for (final role in ['Company', 'Employee']) {

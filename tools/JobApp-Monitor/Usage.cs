@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -19,7 +19,7 @@ partial class Board {
  try{
  var serializer=new JavaScriptSerializer();
  var until=DateTime.UtcNow.AddSeconds(22);
- p.StandardInput.WriteLine("{\"method\":\"initialize\",\"id\":1,\"params\":{\"clientInfo\":{\"name\":\"l3_monitor\",\"version\":\"1.0\"}}}");
+ p.StandardInput.WriteLine("{\"method\":\"initialize\",\"id\":1,\"params\":{\"clientInfo\":{\"name\":\"jobapp_monitor\",\"version\":\"1.0\"}}}");
  while(true){
  var line=p.StandardOutput.ReadLineAsync();
  var timeout=(int)(until-DateTime.UtcNow).TotalMilliseconds;

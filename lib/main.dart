@@ -6,13 +6,13 @@ import 'company_store.dart';
 import 'shift_store.dart';
 import 'application_store.dart';
 
-void main() => runApp(const L3App());
+void main() => runApp(const JobApp());
 
-class L3App extends StatelessWidget {
-  const L3App({super.key});
+class JobApp extends StatelessWidget {
+  const JobApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'L3+', theme: ThemeData(colorSchemeSeed: const Color(0xFF176B65), useMaterial3: true, cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.only(bottom: 12)), inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder())),
+    title: 'JobApp', theme: ThemeData(colorSchemeSeed: const Color(0xFF176B65), useMaterial3: true, cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.only(bottom: 12)), inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder())),
     home: const Marketplace(requireAccount: true),
   );
 }
@@ -576,7 +576,7 @@ class _MarketplaceState extends State<Marketplace> {
     final shown = visibleShifts.where((s) => (minimumRate == 0 || (s.hourlyRateCents ?? 0) >= minimumRate * 100) && (!scheduledOnly || (s.schedule?.trim().isNotEmpty ?? false)) && (statusFilter == null || s.status == statusFilter) && '${s.title} ${s.location} ${s.country} ${s.schedule ?? ""}'.toLowerCase().contains(shiftQuery.toLowerCase())).toList();
     if (highestPayFirst) shown.sort((a,b) => (b.hourlyRateCents ?? 0).compareTo(a.hourlyRateCents ?? 0));
     return Scaffold(
-    appBar: AppBar(title: const Text('L3+'), actions: [
+    appBar: AppBar(title: const Text('JobApp'), actions: [
       if (!employer) IconButton(tooltip:'My shifts',onPressed:myShifts,icon:const Icon(Icons.event_available)),
       if (!employer) IconButton(tooltip: 'Earnings', onPressed: showEarnings, icon: const Icon(Icons.payments_outlined)),
       if (!employer) IconButton(tooltip: 'Work history', onPressed: showHistory, icon: const Icon(Icons.history)),
