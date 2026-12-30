@@ -1,7 +1,7 @@
 name: job_app
 description: JobApp worker job search and saved jobs
 publish_to: 'none'
-version: 0.3.0+5
+version: 0.3.1+6
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
