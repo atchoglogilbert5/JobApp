@@ -4,7 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import 'jobs.dart';
 
 Future<void> main() async {
@@ -41,10 +41,15 @@ class _App extends State<JobApp> {
         ColorScheme.fromSeed(seedColor: const Color(0xff1456ea), brightness: b)
             .copyWith(
                 primary: Color(night ? 0xffa4c7ff : 0xff124fd4),
-                surface: Color(night ? 0xff14223a : 0xffffffff));
+                surfaceContainer: night ? Colors.black : null,
+                surfaceContainerLow: night ? Colors.black : null,
+                surfaceContainerHigh: night ? Colors.black : null,
+                surfaceContainerHighest: night ? Colors.black : null,
+                surfaceTint: night ? Colors.transparent : null,
+                surface: Color(night ? 0xff000000 : 0xffffffff));
     return ThemeData(
         colorScheme: colors,
-        scaffoldBackgroundColor: Color(night ? 0xff091426 : 0xfff1f5fc),
+        scaffoldBackgroundColor: Color(night ? 0xff000000 : 0xfff1f5fc),
         inputDecorationTheme: const InputDecorationTheme(
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(16)))));
@@ -81,14 +86,15 @@ class _Feed extends State<Feed> {
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? bookmarks;
   User? user;
   final search = TextEditingController();
-  List<Job> jobs = [], saved = [];
-  bool loading = false, failed = false, remote = false, syncError = false;
+  List<Job> shifts = [];
+  Set<String> saved = {};
+  bool loading = false, failed = false, syncError = false;
   int tab = 0;
   CollectionReference<Map<String, dynamic>> get collection =>
       FirebaseFirestore.instance
           .collection('workers')
           .doc(user!.uid)
-          .collection('savedJobs');
+          .collection('savedShifts');
   @override
   void initState() {
     super.initState();
@@ -98,16 +104,13 @@ class _Feed extends State<Feed> {
       bookmarks?.cancel();
       setState(() {
         user = u;
-        saved = [];
+        saved = {};
         syncError = false;
       });
       if (u != null)
         bookmarks = collection.snapshots().listen((s) {
           if (mounted && user?.uid == u.uid)
-            setState(() => saved = s.docs
-                .map((d) => Job.read(d.data()))
-                .whereType<Job>()
-                .toList());
+            setState(() => saved = s.docs.map((d) => d.id).toSet());
         }, onError: (_) {
           if (mounted) setState(() => syncError = true);
         });
@@ -133,7 +136,7 @@ class _Feed extends State<Feed> {
     });
     try {
       final result = await widget.fetch();
-      if (mounted) setState(() => jobs = result);
+      if (mounted) setState(() => shifts = result);
     } catch (_) {
       if (mounted) setState(() => failed = true);
     } finally {
@@ -157,12 +160,12 @@ class _Feed extends State<Feed> {
       if (marked) {
         await doc.delete();
       } else {
-        await doc.set(job.toMap());
+        await doc.set({'savedAt': FieldValue.serverTimestamp()});
       }
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Could not update saved jobs. Try again.')));
+            content: Text('Could not update saved shifts. Try again.')));
     }
   }
 
@@ -192,37 +195,26 @@ class _Feed extends State<Feed> {
                                   .headlineSmall
                                   ?.copyWith(fontWeight: FontWeight.w800)),
                           const SizedBox(height: 12),
-                          Text([j.location, if (j.remote) 'Remote', j.age]
-                              .join('  ·  ')),
+                          Text([j.location, j.schedule].join('  ·  ')),
                           const Divider(height: 36),
                           SelectableText(j.details,
                               style: const TextStyle(height: 1.55)),
                           const SizedBox(height: 18)
                         ])),
                         FilledButton.icon(
-                            onPressed: () async {
-                              try {
-                                if (await launchUrl(Uri.parse(j.url),
-                                    mode: LaunchMode.externalApplication))
-                                  return;
-                              } catch (_) {}
-                              if (ctx.mounted)
-                                showDialog(
-                                    context: ctx,
-                                    builder: (_) => AlertDialog(
-                                        title: const Text(
-                                            'Copy this link to your browser'),
-                                        content: SelectableText(j.url)));
-                            },
-                            icon: const Icon(Icons.open_in_new),
-                            label: const Text('Apply on Arbeitnow'))
+                            onPressed: () => Navigator.pop(ctx),
+                            icon: const Icon(Icons.check),
+                            label: const Text('Done'))
                       ])))));
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final night = c.brightness == Brightness.dark;
-    final list = (tab == 0 ? jobs : saved)
-        .where((j) => j.matches(search.text, remote))
+    final list = shifts
+        .where((j) =>
+            j.startsAt.isAfter(DateTime.now()) &&
+            (tab == 0 || saved.contains(j.id)) &&
+            j.matches(search.text))
         .toList();
     return Scaffold(
         bottomNavigationBar: NavigationBar(
@@ -234,13 +226,12 @@ class _Feed extends State<Feed> {
               }
               setState(() {
                 tab = i;
-                remote = false;
                 search.clear();
               });
             },
             destinations: const [
               NavigationDestination(
-                  icon: Icon(Icons.search_rounded), label: 'Find jobs'),
+                  icon: Icon(Icons.search_rounded), label: 'Shifts'),
               NavigationDestination(
                   icon: Icon(Icons.bookmark_border_rounded), label: 'Saved')
             ]),
@@ -313,22 +304,17 @@ class _Feed extends State<Feed> {
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             24),
-                                                    gradient: LinearGradient(
-                                                        colors: night
-                                                            ? const [
-                                                                Color(
-                                                                    0xff102f71),
-                                                                Color(
-                                                                    0xff1955ad)
-                                                              ]
-                                                            : const [
+                                                    gradient: night
+                                                        ? null
+                                                        : const LinearGradient(
+                                                            colors: [
                                                                 Color(
                                                                     0xff103db5),
                                                                 Color(
                                                                     0xff1974ed)
                                                               ],
-                                                        end: Alignment
-                                                            .bottomRight)),
+                                                            end: Alignment
+                                                                .bottomRight)),
                                                 child: Column(
                                                     crossAxisAlignment:
                                                         CrossAxisAlignment
@@ -336,8 +322,8 @@ class _Feed extends State<Feed> {
                                                     children: [
                                                       Text(
                                                           tab == 0
-                                                              ? 'Jobs in Germany'
-                                                              : 'Saved jobs',
+                                                              ? 'Quick Shifts'
+                                                              : 'Saved shifts',
                                                           style:
                                                               const TextStyle(
                                                                   color: Colors
@@ -356,15 +342,18 @@ class _Feed extends State<Feed> {
                                                               setState(() {}),
                                                           decoration: InputDecoration(
                                                               hintText:
-                                                                  'Job title, company or city',
+                                                                  'Shift title, company or city',
                                                               filled: true,
                                                               fillColor:
                                                                   c.surface,
                                                               prefixIcon: const Icon(
                                                                   Icons.search),
                                                               enabledBorder: OutlineInputBorder(
-                                                                  borderSide:
-                                                                      BorderSide
+                                                                  borderSide: night
+                                                                      ? BorderSide(
+                                                                          color: c
+                                                                              .outlineVariant)
+                                                                      : BorderSide
                                                                           .none,
                                                                   borderRadius:
                                                                       BorderRadius.circular(
@@ -375,58 +364,90 @@ class _Feed extends State<Feed> {
                                                                   ? null
                                                                   : IconButton(
                                                                       icon: const Icon(
-                                                                          Icons
-                                                                              .close),
-                                                                      onPressed:
-                                                                          () =>
-                                                                              setState(search.clear))))
+                                                                          Icons.close),
+                                                                      onPressed: () => setState(search.clear))))
                                                     ])),
-                                            Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 10),
-                                                child: Row(children: [
-                                                  Expanded(
-                                                      child: Text(
-                                                          '${list.length} jobs · Arbeitnow',
-                                                          style: TextStyle(
-                                                              color: c
-                                                                  .onSurfaceVariant,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600))),
-                                                  FilterChip(
-                                                      label:
-                                                          const Text('Remote'),
-                                                      selected: remote,
-                                                      onSelected: (v) =>
-                                                          setState(
-                                                              () => remote = v))
-                                                ])),
+                                            if (list.isNotEmpty)
+                                              Padding(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(vertical: 16),
+                                                  child: Text(
+                                                      '${list.length} upcoming',
+                                                      style: TextStyle(
+                                                          color: c
+                                                              .onSurfaceVariant))),
                                             if (syncError)
                                               const Text(
-                                                  'Saved jobs could not sync.'),
-                                            if (tab == 0 && loading)
+                                                  'Saved shifts could not sync.'),
+                                            if (loading)
                                               const LinearProgressIndicator(),
-                                            if (tab == 0 && failed)
+                                            if (failed)
                                               TextButton(
                                                   onPressed: refresh,
                                                   child: const Text(
-                                                      'Could not refresh jobs. Retry')),
+                                                      'Could not refresh shifts. Retry')),
                                             if (list.isEmpty &&
                                                 !loading &&
                                                 !failed)
                                               Padding(
-                                                  padding:
-                                                      const EdgeInsets.all(24),
-                                                  child: Text(tab == 1 &&
-                                                          saved.isEmpty
-                                                      ? 'Tap the bookmark on a job to save it here.'
-                                                      : 'No jobs found. Try another city or job title.'))
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 24,
+                                                      vertical: 48),
+                                                  child: Column(children: [
+                                                    Icon(
+                                                        tab == 0
+                                                            ? Icons
+                                                                .event_available_outlined
+                                                            : Icons
+                                                                .bookmark_border_rounded,
+                                                        size: 54,
+                                                        color: c.primary),
+                                                    const SizedBox(height: 18),
+                                                    Text(
+                                                        search.text
+                                                                .trim()
+                                                                .isNotEmpty
+                                                            ? 'No matching shifts'
+                                                            : tab == 1
+                                                                ? 'No saved shifts'
+                                                                : 'No shifts yet',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .titleLarge
+                                                            ?.copyWith(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold)),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                        search.text
+                                                                .trim()
+                                                                .isNotEmpty
+                                                            ? 'Try a different city or shift title.'
+                                                            : tab == 1
+                                                                ? 'Bookmark an open shift to see it here.'
+                                                                : 'New Quick Shifts will appear here as soon as they’re posted.',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                            color: c
+                                                                .onSurfaceVariant,
+                                                            height: 1.5)),
+                                                    if (tab == 0 &&
+                                                        search.text.isEmpty)
+                                                      TextButton.icon(
+                                                          onPressed: refresh,
+                                                          icon: const Icon(
+                                                              Icons.refresh),
+                                                          label: const Text(
+                                                              'Refresh'))
+                                                  ]))
                                           ]);
                                     final j = list[i - 1];
-                                    final marked =
-                                        saved.any((s) => s.url == j.url);
+                                    final marked = saved.contains(j.id);
                                     return Card(
                                         color: c.surface,
                                         elevation: 0,
@@ -485,7 +506,7 @@ class _Feed extends State<Feed> {
                                                         IconButton(
                                                             tooltip: marked
                                                                 ? 'Remove bookmark'
-                                                                : 'Save job',
+                                                                : 'Save shift',
                                                             onPressed: () =>
                                                                 save(j, marked),
                                                             icon: Icon(
@@ -519,15 +540,11 @@ class _Feed extends State<Feed> {
                                                             width: 4),
                                                         Expanded(
                                                             child: Text(
-                                                                [
-                                                                  j.location,
-                                                                  if (j.remote)
-                                                                    'Remote'
-                                                                ].join(' · '),
+                                                                j.location,
                                                                 style: TextStyle(
                                                                     color: c
                                                                         .onSurfaceVariant))),
-                                                        Text(j.age,
+                                                        Text(j.schedule,
                                                             style: TextStyle(
                                                                 color:
                                                                     c.primary,
@@ -603,11 +620,11 @@ class _Login extends State<Login> {
                 .headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
-        const Text('Save jobs and find them on any device.'),
+        const Text('Save shifts and find them on any device.'),
         const SizedBox(height: 18),
         if (widget.auth == null)
           const Text(
-              'Sign-in is unavailable on this build. You can still browse jobs.')
+              'Sign-in is unavailable on this build. You can still browse shifts.')
         else ...[
           TextField(
               controller: email,
@@ -651,6 +668,6 @@ class _Login extends State<Login> {
         ],
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Browse jobs as guest'))
+            child: const Text('Browse shifts as guest'))
       ]));
 }

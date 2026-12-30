@@ -1,6 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Only public listing fields belong here. Publishing is server-only.
+    match /publicQuickShifts/{id} {
+      allow read: if resource.data.status == 'open';
+    }
+    match /workers/{uid}/savedShifts/{id} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['savedAt'])
+        && request.resource.data.savedAt == request.time
+        && get(/databases/$(database)/documents/publicQuickShifts/$(id)).data.status == 'open';
+    }
+    // Preserve private bookmarks from previously installed clients.
     match /workers/{uid}/savedJobs/{job} {
       function owner() {
         return request.auth != null && request.auth.uid == uid;
@@ -19,3 +34,4 @@ service cloud.firestore {
     }
   }
 }
+

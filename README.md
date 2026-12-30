@@ -1,6 +1,6 @@
 # JobApp
 
-JobApp is the worker app. It lists German jobs from Arbeitnow and opens applications on the original listing. Firebase Authentication handles email accounts. Firestore stores private bookmarks under workers/{uid}/savedJobs. Dark mode is a device preference.
+JobApp shows upcoming Quick Shifts only. Public listings belong in Firestore publicQuickShifts with status open, startsAt (timestamp), title, company, location and optional details. Publish only public details through a trusted backend. Worker bookmarks live under workers/{uid}/savedShifts. Dark mode uses pure black surfaces.
 
 The Android release workflow uses the JOBAPP_FIREBASE secret, a JSON object with FB_APP and FB_KEY from the registered Android Firebase client. For local Android builds, use flutter run --dart-define-from-file=PATH_TO_CLIENT_JSON with that file outside the repository. Without configuration only guest browsing is available.
 
@@ -38,4 +38,5 @@ See [features.json](features.json) for the machine-readable feature tracker and 
 Pushes to main trigger the Android release workflow. The workflow run number is the Android version code. Use Run workflow on main for a fresh build. Keep JOBAPP_KEYSTORE (base64 PKCS12, alias jobapp) and JOBAPP_PASSWORD in Actions secrets. Preserve the signing key for updates.
 
 For local development, run flutter run on an Android device. Release builds require JOBAPP_KEY_PATH pointing to the signing file and JOBAPP_PASSWORD.
+
 
