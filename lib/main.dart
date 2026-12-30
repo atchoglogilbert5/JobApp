@@ -412,7 +412,8 @@ class _Feed extends State<Feed> {
                                                   const AlwaysScrollableScrollPhysics(),
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                      horizontal: 16),
+                                                      horizontal: 16,
+                                                      vertical: 12),
                                               itemCount: list.length + 1,
                                               itemBuilder: (_, i) {
                                                 if (i == 0)
@@ -421,23 +422,6 @@ class _Feed extends State<Feed> {
                                                           CrossAxisAlignment
                                                               .stretch,
                                                       children: [
-                                                        Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .fromLTRB(6,
-                                                                    24, 6, 20),
-                                                            child: Text(
-                                                                'Quick Shifts',
-                                                                style: Theme.of(
-                                                                        context)
-                                                                    .textTheme
-                                                                    .headlineMedium
-                                                                    ?.copyWith(
-                                                                        fontWeight:
-                                                                            FontWeight
-                                                                                .w800,
-                                                                        letterSpacing:
-                                                                            -.8))),
                                                         if (loading)
                                                           const LinearProgressIndicator(),
                                                         if (failed)
