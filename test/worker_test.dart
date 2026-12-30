@@ -35,8 +35,7 @@ void main() {
     expect(theme.scaffoldBackgroundColor, Colors.black);
     expect(theme.colorScheme.surface, Colors.black);
   });
-  testWidgets(
-      'Worker opens shifts, searches, views details and keeps dark mode',
+  testWidgets('Worker opens settings, views details and keeps dark mode',
       (t) async {
     await t.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -46,10 +45,21 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('JobApp'), findsNothing);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.text('Log in'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Dark mode'), findsNothing);
+    await t.tap(find.text('Settings'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Dark mode'));
+    await t.pumpAndSettle();
+    expect(prefs.getBool('night'), true);
     await t.tap(find.text('Log in'));
     await t.pumpAndSettle();
-    expect(find.text('Sign in with Google'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(AlertDialog), matching: find.byType(FilledButton)),
+        findsOneWidget);
+    expect(find.text('Cancel'), findsNothing);
     await t.tap(find.text('Continue with email'));
     await t.pumpAndSettle();
     expect(find.text('Password'), findsOneWidget);
@@ -58,24 +68,17 @@ void main() {
     expect(find.text('Use existing account'), findsOneWidget);
     await t.tap(find.text('Cancel'));
     await t.pumpAndSettle();
-    await t.tap(find.text('My Schedule'));
+    await t.tap(find.text('Schedule'));
     await t.pumpAndSettle();
     expect(find.text('Log in to view your schedule.'), findsOneWidget);
     await t.tap(find.text('Profile'));
     await t.pumpAndSettle();
     expect(find.text('Your profile'), findsOneWidget);
-    await t.tap(find.text('Available Shifts'));
+    await t.tap(find.text('Shifts'));
 
     await t.pumpAndSettle();
     expect(find.text('Employer'), findsNothing);
-    await t.tap(find.byTooltip('Dark mode'));
-    await t.pumpAndSettle();
-    expect(prefs.getBool('night'), true);
-    await t.enterText(find.byType(TextField), 'Bonn');
-    await t.pumpAndSettle();
-    expect(find.text(job.title), findsNothing);
-    await t.enterText(find.byType(TextField), 'Berlin');
-    await t.pumpAndSettle();
+
     await t.tap(find.text(job.title));
     await t.pumpAndSettle();
     expect(find.text('Accept shift'), findsOneWidget);

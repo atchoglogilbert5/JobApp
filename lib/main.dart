@@ -87,7 +87,7 @@ class _Feed extends State<Feed> {
   StreamSubscription<User?>? session;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? bookmarks;
   User? user;
-  final search = TextEditingController();
+
   List<Job> shifts = [];
   Set<String> saved = {};
   bool loading = false, failed = false, syncError = false;
@@ -131,7 +131,6 @@ class _Feed extends State<Feed> {
 
   @override
   void dispose() {
-    search.dispose();
     session?.cancel();
     bookmarks?.cancel();
     super.dispose();
@@ -201,7 +200,7 @@ class _Feed extends State<Feed> {
       if (mounted)
         setState(() {
           tab = 1;
-          search.clear();
+
           shifts.removeWhere((s) => s.id == j.id);
         });
     } catch (_) {
@@ -249,6 +248,38 @@ class _Feed extends State<Feed> {
         });
   }
 
+  Widget settings() {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        children: [
+          Text('Settings',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 24),
+          SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.dark_mode_outlined),
+              title: const Text('Dark mode'),
+              value: dark,
+              onChanged: widget.toggle),
+          const Divider(),
+          ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(user == null ? Icons.login : Icons.logout),
+              title: Text(user == null ? 'Log in' : 'Log out'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: user == null
+                  ? login
+                  : () async {
+                      await widget.auth!.signOut();
+                      if (mounted) setState(() => tab = 0);
+                    })
+        ]);
+  }
+
   Widget profile() => ListView(padding: const EdgeInsets.all(20), children: [
         Text('Your profile', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 20),
@@ -259,14 +290,8 @@ class _Feed extends State<Feed> {
               leading: const Icon(Icons.person_outline),
               title: Text(user!.displayName ?? 'Worker'),
               subtitle: Text(user!.email ?? '')),
-          ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text('Log out'),
-              onTap: () async {
-                await widget.auth!.signOut();
-                if (mounted) setState(() => tab = 0);
-              }),
           const Divider(),
+          if (syncError) const Text('Saved shifts could not sync.'),
           Text('Saved shifts', style: Theme.of(context).textTheme.titleLarge),
           if (!shifts.any((j) => saved.contains(j.id)))
             const Text('No saved shifts available.'),
@@ -346,352 +371,206 @@ class _Feed extends State<Feed> {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final night = c.brightness == Brightness.dark;
-    final list = shifts
-        .where(
-            (j) => j.startsAt.isAfter(DateTime.now()) && j.matches(search.text))
-        .toList();
+    final list =
+        shifts.where((j) => j.startsAt.isAfter(DateTime.now())).toList();
+
     return Scaffold(
         bottomNavigationBar: NavigationBar(
             selectedIndex: tab,
             onDestinationSelected: (i) {
               setState(() {
                 tab = i;
-                search.clear();
               });
             },
             destinations: const [
               NavigationDestination(
-                  icon: Icon(Icons.search), label: 'Available Shifts'),
+                  icon: Icon(Icons.work_outline_rounded), label: 'Shifts'),
               NavigationDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  label: 'My Schedule'),
+                  icon: Icon(Icons.calendar_month_outlined), label: 'Schedule'),
               NavigationDestination(
-                  icon: Icon(Icons.person_outline), label: 'Profile')
+                  icon: Icon(Icons.person_outline), label: 'Profile'),
+              NavigationDestination(
+                  icon: Icon(Icons.settings_outlined), label: 'Settings')
             ]),
         body: SafeArea(
             child: Center(
                 child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: Column(children: [
-                      Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 6, 8, 6),
-                          child: Row(children: [
-                            const Spacer(),
-                            IconButton(
-                                tooltip: night ? 'Light mode' : 'Dark mode',
-                                onPressed: () => widget.toggle(!night),
-                                icon: Icon(night
-                                    ? Icons.light_mode_outlined
-                                    : Icons.dark_mode_outlined)),
-                            if (user == null)
-                              TextButton.icon(
-                                  onPressed: login,
-                                  icon: Icon(Icons.error_outline,
-                                      color: c.error, size: 19),
-                                  label: const Text('Log in'))
-                          ])),
                       Expanded(
-                          child: tab == 2
-                              ? profile()
-                              : tab == 1
-                                  ? schedule()
-                                  : RefreshIndicator(
-                                      onRefresh: refresh,
-                                      child: ListView.builder(
-                                          key: ValueKey(tab),
-                                          physics:
-                                              const AlwaysScrollableScrollPhysics(),
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 16),
-                                          itemCount: list.length + 1,
-                                          itemBuilder: (_, i) {
-                                            if (i == 0)
-                                              return Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .stretch,
-                                                  children: [
-                                                    Container(
-                                                        padding:
-                                                            const EdgeInsets.all(
-                                                                18),
-                                                        decoration: BoxDecoration(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        24),
-                                                            gradient: night
-                                                                ? null
-                                                                : const LinearGradient(
-                                                                    colors: [
-                                                                        Color(
-                                                                            0xff103db5),
-                                                                        Color(
-                                                                            0xff1974ed)
-                                                                      ],
-                                                                    end: Alignment
-                                                                        .bottomRight)),
-                                                        child: Column(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text(
-                                                                  'Quick Shifts',
-                                                                  style: const TextStyle(
-                                                                      color: Colors
-                                                                          .white,
-                                                                      fontSize:
-                                                                          26,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w800,
-                                                                      letterSpacing:
-                                                                          -.8)),
-                                                              const SizedBox(
-                                                                  height: 14),
-                                                              TextField(
-                                                                  controller:
-                                                                      search,
-                                                                  onChanged: (_) =>
-                                                                      setState(
-                                                                          () {}),
-                                                                  decoration: InputDecoration(
-                                                                      hintText:
-                                                                          'Shift title, company or city',
-                                                                      filled:
-                                                                          true,
-                                                                      fillColor: c
-                                                                          .surface,
-                                                                      prefixIcon:
-                                                                          const Icon(Icons
-                                                                              .search),
-                                                                      enabledBorder: OutlineInputBorder(
-                                                                          borderSide: night
-                                                                              ? BorderSide(
-                                                                                  color: c
-                                                                                      .outlineVariant)
-                                                                              : BorderSide
-                                                                                  .none,
-                                                                          borderRadius: BorderRadius.circular(
-                                                                              14)),
-                                                                      suffixIcon: search
-                                                                              .text
-                                                                              .isEmpty
-                                                                          ? null
-                                                                          : IconButton(
-                                                                              icon: const Icon(Icons.close),
-                                                                              onPressed: () => setState(search.clear))))
-                                                            ])),
-                                                    if (list.isNotEmpty)
-                                                      Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  vertical: 16),
-                                                          child: Text(
-                                                              '${list.length} upcoming',
-                                                              style: TextStyle(
-                                                                  color: c
-                                                                      .onSurfaceVariant))),
-                                                    if (syncError)
-                                                      const Text(
-                                                          'Saved shifts could not sync.'),
-                                                    if (loading)
-                                                      const LinearProgressIndicator(),
-                                                    if (failed)
-                                                      TextButton(
-                                                          onPressed: refresh,
-                                                          child: const Text(
-                                                              'Could not refresh shifts. Retry')),
-                                                    if (list.isEmpty &&
-                                                        !loading &&
-                                                        !failed)
-                                                      Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                                  horizontal:
-                                                                      24,
-                                                                  vertical: 48),
-                                                          child:
-                                                              Column(children: [
-                                                            Icon(
-                                                                tab == 0
-                                                                    ? Icons
-                                                                        .event_available_outlined
-                                                                    : Icons
-                                                                        .bookmark_border_rounded,
-                                                                size: 54,
-                                                                color:
-                                                                    c.primary),
-                                                            const SizedBox(
-                                                                height: 18),
-                                                            Text(
-                                                                search.text
-                                                                        .trim()
-                                                                        .isNotEmpty
-                                                                    ? 'No matching shifts'
-                                                                    : tab == 1
-                                                                        ? 'No saved shifts'
-                                                                        : 'No shifts yet',
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
+                          child: tab == 3
+                              ? settings()
+                              : tab == 2
+                                  ? profile()
+                                  : tab == 1
+                                      ? schedule()
+                                      : RefreshIndicator(
+                                          onRefresh: refresh,
+                                          child: ListView.builder(
+                                              key: ValueKey(tab),
+                                              physics:
+                                                  const AlwaysScrollableScrollPhysics(),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
+                                              itemCount: list.length + 1,
+                                              itemBuilder: (_, i) {
+                                                if (i == 0)
+                                                  return Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .stretch,
+                                                      children: [
+                                                        Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .fromLTRB(6,
+                                                                    24, 6, 20),
+                                                            child: Text(
+                                                                'Quick Shifts',
                                                                 style: Theme.of(
                                                                         context)
                                                                     .textTheme
-                                                                    .titleLarge
+                                                                    .headlineMedium
                                                                     ?.copyWith(
                                                                         fontWeight:
-                                                                            FontWeight.bold)),
-                                                            const SizedBox(
-                                                                height: 8),
-                                                            Text(
-                                                                search.text
-                                                                        .trim()
-                                                                        .isNotEmpty
-                                                                    ? 'Try a different city or shift title.'
-                                                                    : tab == 1
-                                                                        ? 'Bookmark an open shift to see it here.'
-                                                                        : 'New Quick Shifts will appear here as soon as they’re posted.',
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
-                                                                style: TextStyle(
-                                                                    color: c
-                                                                        .onSurfaceVariant,
-                                                                    height:
-                                                                        1.5)),
-                                                            if (tab == 0 &&
-                                                                search.text
-                                                                    .isEmpty)
-                                                              TextButton.icon(
-                                                                  onPressed:
-                                                                      refresh,
-                                                                  icon: const Icon(
-                                                                      Icons
-                                                                          .refresh),
-                                                                  label: const Text(
-                                                                      'Refresh'))
-                                                          ]))
-                                                  ]);
-                                            final j = list[i - 1];
-                                            final marked = saved.contains(j.id);
-                                            return Card(
-                                                color: c.surface,
-                                                elevation: 0,
-                                                margin: const EdgeInsets.only(
-                                                    bottom: 12),
-                                                clipBehavior: Clip.antiAlias,
-                                                shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            20),
-                                                    side: BorderSide(
-                                                        color: c.outlineVariant
-                                                            .withValues(
-                                                                alpha: .5))),
-                                                child: InkWell(
-                                                    onTap: () => details(j),
-                                                    child: Padding(
-                                                        padding:
-                                                            const EdgeInsets
+                                                                            FontWeight
+                                                                                .w800,
+                                                                        letterSpacing:
+                                                                            -.8))),
+                                                        if (loading)
+                                                          const LinearProgressIndicator(),
+                                                        if (failed)
+                                                          TextButton(
+                                                              onPressed:
+                                                                  refresh,
+                                                              child: const Text(
+                                                                  'Could not refresh shifts. Retry')),
+                                                        if (!loading &&
+                                                            !failed &&
+                                                            list.isEmpty)
+                                                          SizedBox(
+                                                              height: MediaQuery
+                                                                          .sizeOf(
+                                                                              context)
+                                                                      .height *
+                                                                  .58,
+                                                              child: Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  children: [
+                                                                    Icon(
+                                                                        Icons
+                                                                            .event_available_outlined,
+                                                                        size:
+                                                                            52,
+                                                                        color: c
+                                                                            .primary),
+                                                                    const SizedBox(
+                                                                        height:
+                                                                            16),
+                                                                    Text(
+                                                                        'No shifts yet',
+                                                                        style: Theme.of(context)
+                                                                            .textTheme
+                                                                            .titleLarge
+                                                                            ?.copyWith(fontWeight: FontWeight.w700)),
+                                                                  ]))
+                                                      ]);
+                                                final j = list[i - 1];
+                                                final marked =
+                                                    saved.contains(j.id);
+                                                return Card(
+                                                    color: c.surface,
+                                                    elevation: 0,
+                                                    margin: const EdgeInsets.only(
+                                                        bottom: 12),
+                                                    clipBehavior:
+                                                        Clip.antiAlias,
+                                                    shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                                20),
+                                                        side: BorderSide(
+                                                            color: c
+                                                                .outlineVariant
+                                                                .withValues(
+                                                                    alpha:
+                                                                        .5))),
+                                                    child: InkWell(
+                                                        onTap: () => details(j),
+                                                        child: Padding(
+                                                            padding: const EdgeInsets
                                                                 .fromLTRB(
                                                                 16, 12, 12, 16),
-                                                        child: Column(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Row(children: [
-                                                                CircleAvatar(
-                                                                    radius: 18,
-                                                                    backgroundColor: c
-                                                                        .primaryContainer,
-                                                                    child: Text(
-                                                                        j
-                                                                            .company
-                                                                            .characters
-                                                                            .first
-                                                                            .toUpperCase(),
-                                                                        style: TextStyle(
-                                                                            color:
-                                                                                c.onPrimaryContainer,
-                                                                            fontWeight: FontWeight.bold))),
-                                                                const SizedBox(
-                                                                    width: 10),
-                                                                Expanded(
-                                                                    child: Text(
-                                                                        j
-                                                                            .company,
-                                                                        maxLines:
-                                                                            2,
-                                                                        overflow:
-                                                                            TextOverflow
-                                                                                .ellipsis,
-                                                                        style: TextStyle(
-                                                                            color:
-                                                                                c.onSurfaceVariant,
-                                                                            fontWeight: FontWeight.w600))),
-                                                                IconButton(
-                                                                    tooltip: marked
-                                                                        ? 'Remove bookmark'
-                                                                        : 'Save shift',
-                                                                    onPressed:
-                                                                        () => save(
-                                                                            j,
-                                                                            marked),
-                                                                    icon: Icon(
-                                                                        marked
-                                                                            ? Icons
-                                                                                .bookmark
-                                                                            : Icons
-                                                                                .bookmark_outline,
-                                                                        color: c
-                                                                            .primary))
-                                                              ]),
-                                                              const SizedBox(
-                                                                  height: 6),
-                                                              Text(j.title,
-                                                                  style: const TextStyle(
-                                                                      fontSize:
-                                                                          18,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w800,
+                                                            child: Column(
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
+                                                                children: [
+                                                                  Row(
+                                                                      children: [
+                                                                        CircleAvatar(
+                                                                            radius:
+                                                                                18,
+                                                                            backgroundColor:
+                                                                                c.primaryContainer,
+                                                                            child: Text(j.company.characters.first.toUpperCase(), style: TextStyle(color: c.onPrimaryContainer, fontWeight: FontWeight.bold))),
+                                                                        const SizedBox(
+                                                                            width:
+                                                                                10),
+                                                                        Expanded(
+                                                                            child: Text(j.company,
+                                                                                maxLines: 2,
+                                                                                overflow: TextOverflow.ellipsis,
+                                                                                style: TextStyle(color: c.onSurfaceVariant, fontWeight: FontWeight.w600))),
+                                                                        IconButton(
+                                                                            tooltip: marked
+                                                                                ? 'Remove bookmark'
+                                                                                : 'Save shift',
+                                                                            onPressed: () => save(j,
+                                                                                marked),
+                                                                            icon:
+                                                                                Icon(marked ? Icons.bookmark : Icons.bookmark_outline, color: c.primary))
+                                                                      ]),
+                                                                  const SizedBox(
                                                                       height:
-                                                                          1.25)),
-                                                              const SizedBox(
-                                                                  height: 14),
-                                                              Row(children: [
-                                                                Icon(
-                                                                    Icons
-                                                                        .place_outlined,
-                                                                    size: 17,
-                                                                    color: c
-                                                                        .primary),
-                                                                const SizedBox(
-                                                                    width: 4),
-                                                                Expanded(
-                                                                    child: Text(
-                                                                        j
-                                                                            .location,
-                                                                        style: TextStyle(
+                                                                          6),
+                                                                  Text(j.title,
+                                                                      style: const TextStyle(
+                                                                          fontSize:
+                                                                              18,
+                                                                          fontWeight: FontWeight
+                                                                              .w800,
+                                                                          height:
+                                                                              1.25)),
+                                                                  const SizedBox(
+                                                                      height:
+                                                                          14),
+                                                                  Row(
+                                                                      children: [
+                                                                        Icon(
+                                                                            Icons
+                                                                                .place_outlined,
+                                                                            size:
+                                                                                17,
                                                                             color:
-                                                                                c.onSurfaceVariant))),
-                                                                Text(j.schedule,
-                                                                    style: TextStyle(
-                                                                        color: c
-                                                                            .primary,
-                                                                        fontSize:
-                                                                            12,
-                                                                        fontWeight:
-                                                                            FontWeight.w600))
-                                                              ])
-                                                            ]))));
-                                          })))
+                                                                                c.primary),
+                                                                        const SizedBox(
+                                                                            width:
+                                                                                4),
+                                                                        Expanded(
+                                                                            child:
+                                                                                Text(j.location, style: TextStyle(color: c.onSurfaceVariant))),
+                                                                        Text(j.schedule,
+                                                                            style: TextStyle(
+                                                                                color: c.primary,
+                                                                                fontSize: 12,
+                                                                                fontWeight: FontWeight.w600))
+                                                                      ])
+                                                                ]))));
+                                              })))
                     ])))));
   }
 }
@@ -779,70 +658,67 @@ class _Login extends State<Login> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-          scrollable: true,
-          title: Text(register ? 'Create account' : 'Log in',
-              textAlign: TextAlign.center),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Access your schedule and accept shifts.',
-                textAlign: TextAlign.center),
-            const SizedBox(height: 20),
-            if (emailMode) ...[
-              TextField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(labelText: 'Email')),
-              const SizedBox(height: 12),
-              TextField(
-                  controller: password,
-                  obscureText: true,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  onSubmitted: (_) => emailLogin(),
-                  decoration: const InputDecoration(labelText: 'Password')),
-              const SizedBox(height: 12),
-              FilledButton(
-                  onPressed: busy ? null : emailLogin,
-                  child:
-                      Text(register ? 'Create account' : 'Log in with email')),
+      scrollable: true,
+      title: Text(register ? 'Create account' : 'Log in',
+          textAlign: TextAlign.center),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (emailMode) ...[
+          TextField(
+              controller: email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: 'Email')),
+          const SizedBox(height: 12),
+          TextField(
+              controller: password,
+              obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              onSubmitted: (_) => emailLogin(),
+              decoration: const InputDecoration(labelText: 'Password')),
+          const SizedBox(height: 12),
+          FilledButton(
+              onPressed: busy ? null : emailLogin,
+              child: Text(register ? 'Create account' : 'Log in with email')),
+          TextButton(
+              onPressed: busy
+                  ? null
+                  : () => setState(() {
+                        register = !register;
+                        message = null;
+                      }),
+              child:
+                  Text(register ? 'Use existing account' : 'Create account')),
+        ] else ...[
+          if (kIsWeb || googleId.isNotEmpty)
+            OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xff1f1f1f),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12)),
+                onPressed:
+                    busy || (!kIsWeb && googleId.isEmpty) ? null : signIn,
+                icon: Image.asset('assets/google.png', width: 20, height: 20),
+                label: const Text('Sign in with Google'))
+          else
+            FilledButton(
+                onPressed: busy
+                    ? null
+                    : () => setState(() {
+                          emailMode = true;
+                          message = null;
+                        }),
+                child: const Text('Continue with email')),
+        ],
+        if (busy) const LinearProgressIndicator(),
+        if (message != null) Text(message!)
+      ]),
+      actions: emailMode
+          ? [
               TextButton(
-                  onPressed: busy
-                      ? null
-                      : () => setState(() {
-                            register = !register;
-                            message = null;
-                          }),
-                  child: Text(
-                      register ? 'Use existing account' : 'Create account')),
-            ] else ...[
-              OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xff1f1f1f),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12)),
-                  onPressed:
-                      busy || (!kIsWeb && googleId.isEmpty) ? null : signIn,
-                  icon: Image.asset('assets/google.png', width: 20, height: 20),
-                  label: const Text('Sign in with Google')),
-              if (!kIsWeb && googleId.isEmpty)
-                const Text('Google sign-in is not enabled yet.',
-                    textAlign: TextAlign.center),
-              FilledButton(
-                  onPressed: busy
-                      ? null
-                      : () => setState(() {
-                            emailMode = true;
-                            message = null;
-                          }),
-                  child: const Text('Continue with email')),
-            ],
-            if (busy) const LinearProgressIndicator(),
-            if (message != null) Text(message!)
-          ]),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'))
-          ]);
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'))
+            ]
+          : null);
 }
