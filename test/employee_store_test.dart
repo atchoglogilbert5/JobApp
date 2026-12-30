@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:job_app/company_store.dart';
-import 'package:job_app/main.dart';
+import 'package:job_app/marketplace.dart';
 
 void main() {
   testWidgets('Worker can recover a failed profile save and retry', (t) async {

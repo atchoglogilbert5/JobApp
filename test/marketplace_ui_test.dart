@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:job_app/main.dart';
+import 'package:job_app/marketplace.dart';
 
 void main() {
   testWidgets('Advanced shift filters can be opened and reset', (tester) async {

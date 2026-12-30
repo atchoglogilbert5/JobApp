@@ -16,7 +16,9 @@ android {
 
     defaultConfig {
 
-        applicationId = "com.atchoglogilbert5.jobapp"
+        val employer = providers.gradleProperty("target").orNull?.endsWith("other_app.dart") == true
+        applicationId = if (employer) "com.atchoglogilbert5.otherapp" else "com.atchoglogilbert5.jobapp"
+        manifestPlaceholders["appLabel"] = if (employer) "OtherApp" else "JobApp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -52,4 +54,5 @@ kotlin {
 flutter {
     source = "../.."
 }
+
 

@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /workers/{uid}/savedJobs/{job} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['title','company_name','location','details','url','remote','created_at'])
+        && request.resource.data.title is string
+        && request.resource.data.company_name is string
+        && request.resource.data.location is string
+        && request.resource.data.details is string
+        && request.resource.data.details.size() < 100000
+        && request.resource.data.url.matches('https://www[.]arbeitnow[.]com/jobs/.*')
+        && request.resource.data.remote is bool
+        && request.resource.data.created_at is int;
+    }
+  }
+}
