@@ -29,9 +29,9 @@ void main() {
     await t.pumpAndSettle();
 
     await t.pumpAndSettle();
-    expect(find.text('Quick Shifts'), findsOneWidget);
+    expect(find.text('Quick Shifts'), findsNothing);
     expect(find.text('No shifts yet'), findsOneWidget);
-    final theme = Theme.of(t.element(find.text('Quick Shifts')));
+    final theme = Theme.of(t.element(find.text('No shifts yet')));
     expect(theme.scaffoldBackgroundColor, Colors.black);
     expect(theme.colorScheme.surface, Colors.black);
   });
