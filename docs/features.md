@@ -1,10 +1,10 @@
-# L3+ — Feature tracker
+# JobApp — Feature tracker
 
 **Current machine-readable tracker:** [features.json](../features.json) (automatically updated from CI). The table below is the historical Run 04 snapshot.
 
 ## Run 04 — 2026-12-28
 
-Code and tests: [0365de8](https://github.com/atchoglogilbert5/l3pl/commit/0365de8d2efeeadc1f66bff52db2a413868a3f98). Last completed verified [Flutter CI #11](https://github.com/atchoglogilbert5/l3pl/actions/runs/52307956751) on 598c247: 6/6 passed. Run 04 adds hourly rate inputs, employee gross earnings estimates and two tests; CI for the new commit has not appeared yet. Previous test evidence is provisional until the new commit passes.
+Code and tests: [0365de8](https://github.com/atchoglogilbert5/JobApp/commit/0365de8d2efeeadc1f66bff52db2a413868a3f98). Last completed verified [Flutter CI #11](https://github.com/atchoglogilbert5/JobApp/actions/runs/52307956751) on 598c247: 6/6 passed. Run 04 adds hourly rate inputs, employee gross earnings estimates and two tests; CI for the new commit has not appeared yet. Previous test evidence is provisional until the new commit passes.
 
 20/32 implemented in the prototype; 16/32 verified locally on previous CI, not production. Counts include paused and provisional rows. Firebase hosting and collections are tracked independently as requested.
 

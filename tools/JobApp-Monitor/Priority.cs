@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Windows.Forms;
@@ -11,7 +11,7 @@ partial class Board {
  Point down;
  Entry dragged;
  DateTime saveAt=DateTime.MaxValue;
- const string endpoint="api repos/atchoglogilbert5/l3pl/contents/priority.txt";
+ const string endpoint="api repos/atchoglogilbert5/JobApp/contents/priority.txt";
  string[] Order(){
  return File.Exists(gitPath("l3-priority"))?File.ReadAllLines(gitPath("l3-priority")):new string[0];}
  void OrderRows(){

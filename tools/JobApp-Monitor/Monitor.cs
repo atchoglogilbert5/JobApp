@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Drawing;
 using System.Diagnostics;
@@ -7,7 +7,7 @@ using System.Web.Script.Serialization;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 partial class Board:Form{
- string root=Directory.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"l3pl")) ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"l3pl") : Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"..",".."));
+ string root=Directory.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"JobApp")) ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"JobApp") : Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"..",".."));
  Label state=new Label(),build=new Label(),note=new Label();
  ListBox[] lists=new ListBox[4];Label[] heads=new Label[4];
  string[] titles={"Still to do","Implementing","Testing","Finished"};
@@ -74,7 +74,7 @@ partial class Board:Form{
  phases[1].Text="●  NOW   Developing";
  detail="Developing "+parallelId.Replace('_',' ')+"   ·   "+detail;
  }
- state.Text="L3+    /    "+detail;
+ state.Text="JobApp    /    "+detail;
  state.AutoEllipsis=true;
  }
  bool Report(string line,string owner){
@@ -238,7 +238,7 @@ partial class Board:Form{
  note.Text=f.name+(chosen==3?"   ·   First verified "+FinishedDate(f):"")+"    ·    "+f.test_status.Replace('_',' ')+"\n"+(!String.IsNullOrEmpty(f.notes)?f.notes:f.tests.Length>0?string.Join(" • ",f.tests):"No tests recorded yet.");
  }
  public Board(){
- Text="L3+   |   Development monitor";Size=new Size(1110,760);MinimumSize=new Size(880,625);StartPosition=FormStartPosition.CenterScreen;
+ Text="JobApp   |   Development monitor";Size=new Size(1110,760);MinimumSize=new Size(880,625);StartPosition=FormStartPosition.CenterScreen;
  Font=TypeFace(11);Padding=new Padding(26,16,26,18);DoubleBuffered=true;
  var frame=Grid(1,58,49,52,36,0,50);Controls.Add(frame);
  var top=Grid(5,0);frame.Controls.Add(top,0,0);
@@ -292,8 +292,8 @@ partial class Board:Form{
  int pos=0;foreach(var b in new[]{refresh,jobs,prs}){bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,33.33f));b.Margin=new Padding(3,13,3,0);bottom.Controls.Add(b,pos++,0);}
  refresh.Text="Refresh";jobs.Text="GitHub builds  ↗";prs.Text="Pull requests  ↗";
  refresh.Click+=(s,e)=>{nextUsage=next=DateTime.MinValue;RefreshBoard();};
- jobs.Click+=(s,e)=>Process.Start("https://github.com/atchoglogilbert5/l3pl/actions");
- prs.Click+=(s,e)=>Process.Start("https://github.com/atchoglogilbert5/l3pl/pulls");
+ jobs.Click+=(s,e)=>Process.Start("https://github.com/atchoglogilbert5/JobApp/actions");
+ prs.Click+=(s,e)=>Process.Start("https://github.com/atchoglogilbert5/JobApp/pulls");
  usageButton.Click+=(s,e)=>ShowGroup(chosen==6?0:6);
  pause.Text=File.Exists(gitPath("l3-paused"))?"Resume":"Pause";
  pause.Click+=(s,e)=>{var path=gitPath("l3-paused");if(File.Exists(path)){File.Delete(path);pause.Text="Pause";}else{File.WriteAllText(path,"Paused by user");pause.Text="Resume";}Local();StartCycle();};

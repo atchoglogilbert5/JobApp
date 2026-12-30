@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 
 void main() {
   final at = DateTime.utc(2026, 12, 28, 8);

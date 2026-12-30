@@ -1,4 +1,4 @@
-# L3+ agent instructions
+# JobApp agent instructions
 
 ## Canonical feature backlog
 Read `features.json` at the repository root before selecting work. It is the machine-readable feature tracker migrated from the feature-tracking workflow. `docs/features.md` is a historical snapshot, not the current backlog.

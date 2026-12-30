@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 
 void main() {
   testWidgets('Company applications require a name and issue an ID before applying',
       (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     Future<void> tap(String label) async {
       final target = find.text(label).first;
       await tester.ensureVisible(target);
@@ -37,7 +37,7 @@ void main() {
 
   testWidgets('Local company profile keeps its ID after a name change',
       (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     await tester.tap(find.text('Employer'));
     await tester.pumpAndSettle();
     Future<void> rename(String label, String name) async {

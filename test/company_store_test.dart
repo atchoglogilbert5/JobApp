@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:l3pl/company_store.dart';
+import 'package:job_app/company_store.dart';
 
 void main() {
   testWidgets('Company form validates and edits extended contact details',
       (tester) async {
-    await tester.pumpWidget(const L3App());
+    await tester.pumpWidget(const JobApp());
     Future<void> tap(String label) async {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();

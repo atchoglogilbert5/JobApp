@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:l3pl/shift_store.dart';
+import 'package:job_app/shift_store.dart';
 
 void main() {
   test('Employer reads applicant names from own shift', () async {

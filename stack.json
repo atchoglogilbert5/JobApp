@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "name": "L3+",
+  "name": "JobApp",
   "market": "Germany; international rollout paused",
   "components": [
     {
@@ -10,7 +10,7 @@
     },
     {
       "id": "source",
-      "technology": "GitHub AG5 / l3pl",
+      "technology": "GitHub AG5 / JobApp",
       "status": "implemented"
     },
     {

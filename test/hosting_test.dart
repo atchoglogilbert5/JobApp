@@ -19,6 +19,6 @@ void main() {
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains(r'<base href="$FLUTTER_BASE_HREF">'));
     expect(html, contains('src="flutter_bootstrap.js"'));
-    expect(html, contains('<title>L3+</title>'));
+    expect(html, contains('<title>JobApp</title>'));
   });
 }

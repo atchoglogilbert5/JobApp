@@ -1,4 +1,4 @@
-# L3+ — Technology and infrastructure
+# JobApp — Technology and infrastructure
 
 | Infrastructure | Technology | Implemented |
 | --- | --- | --- |
@@ -9,6 +9,6 @@
 | Database – applications | Firebase | Not implemented |
 | User authentication | Firebase Auth | Not implemented |
 
-Flutter / Dart is the frontend; GitHub AG5 (l3pl) stores source; Flutter Test and GitHub Actions run CI. Germany is the initial market; international rollout is paused.
+Flutter / Dart is the frontend; GitHub AG5 (JobApp) stores source; Flutter Test and GitHub Actions run CI. Germany is the initial market; international rollout is paused.
 
 Local company and employee profiles, shifts and applications are in-memory demo data, not persistent Firebase records. Role switching is not authentication. Notifications and work history are local only. No live payments. A Firebase project ID and database product selection (recommend Cloud Firestore) are still needed before connecting production infrastructure. Do not put credentials in this public repository.

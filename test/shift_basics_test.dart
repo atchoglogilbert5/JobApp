@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l3pl/main.dart';
+import 'package:job_app/main.dart';
 import 'marketplace_test.dart' show fill, tapText;
 
 void main() {
   testWidgets('Guests must create a worker profile before applying',(t)async{
-    await t.pumpWidget(const L3App());
+    await t.pumpWidget(const JobApp());
     await tapText(t,'Load sample shifts');
     await tapText(t,'Apply');
     expect(find.text('Save profile'),findsOneWidget);
@@ -12,7 +12,7 @@ void main() {
   });
 
   Future<void> post(WidgetTester t) async {
-    await t.pumpWidget(const L3App());
+    await t.pumpWidget(const JobApp());
     await tapText(t, 'Employer');
     await tapText(t, 'Post shift');
     await fill(t, ['Baker', 'Bonn', 'Germany', '000', '15', 'Friday 09:00']);
@@ -24,7 +24,7 @@ void main() {
     expect(find.text('Friday 09:00'), findsOneWidget);
   });
   testWidgets('Workers can load and apply for sample shifts', (t) async {
-    await t.pumpWidget(const L3App());
+    await t.pumpWidget(const JobApp());
     await tapText(t, 'Load sample shifts');
     await tapText(t,'Create profile');
     await fill(t,['Kim','Bonn','Germany','123']);

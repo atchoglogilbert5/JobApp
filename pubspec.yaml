@@ -1,5 +1,5 @@
-name: l3pl
-description: L3+ shift marketplace prototype
+name: job_app
+description: JobApp shift marketplace prototype
 publish_to: 'none'
 version: 0.1.0+1
 environment:

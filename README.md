@@ -1,4 +1,4 @@
-# L3+
+# JobApp
 
 Flutter prototype for a shift marketplace, Germany first.
 

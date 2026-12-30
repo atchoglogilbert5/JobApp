@@ -53,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ steps.feature.outputs.number }}
         run: |
-          git config user.name "L3+ automation"
+          git config user.name "JobApp automation"
           git config user.email "actions@users.noreply.github.com"
           git switch -c "ai/feature-$ISSUE-$GITHUB_RUN_ID"
           git add -A
