@@ -27,7 +27,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await t.pumpWidget(JobApp(prefs: prefs, fetch: () async => []));
     await t.pumpAndSettle();
-    await t.tap(find.text('Browse shifts as guest'));
+
     await t.pumpAndSettle();
     expect(find.text('Quick Shifts'), findsOneWidget);
     expect(find.text('No shifts yet'), findsOneWidget);
@@ -44,8 +44,28 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await t.pumpWidget(JobApp(prefs: prefs, fetch: () async => [job]));
     await t.pumpAndSettle();
-    expect(find.text('Log in to JobApp'), findsOneWidget);
-    await t.tap(find.text('Browse shifts as guest'));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('JobApp'), findsNothing);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    await t.tap(find.text('Log in'));
+    await t.pumpAndSettle();
+    expect(find.text('Sign in with Google'), findsOneWidget);
+    await t.tap(find.text('Continue with email'));
+    await t.pumpAndSettle();
+    expect(find.text('Password'), findsOneWidget);
+    await t.tap(find.text('Create account'));
+    await t.pumpAndSettle();
+    expect(find.text('Use existing account'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('My Schedule'));
+    await t.pumpAndSettle();
+    expect(find.text('Log in to view your schedule.'), findsOneWidget);
+    await t.tap(find.text('Profile'));
+    await t.pumpAndSettle();
+    expect(find.text('Your profile'), findsOneWidget);
+    await t.tap(find.text('Available Shifts'));
+
     await t.pumpAndSettle();
     expect(find.text('Employer'), findsNothing);
     await t.tap(find.byTooltip('Dark mode'));
@@ -58,7 +78,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(job.title));
     await t.pumpAndSettle();
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Accept shift'), findsOneWidget);
   });
   testWidgets('OtherApp opens only the employer dashboard', (t) async {
     await t.pumpWidget(const OtherApp());

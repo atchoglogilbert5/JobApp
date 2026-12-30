@@ -1,9 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function self(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      allow get: if self(uid);
+      allow create, update: if self(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 150
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /companies/{uid} {
+      allow get: if self(uid);
+      allow create, update: if self(uid)
+        && request.resource.data.keys().hasOnly(['name','city','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 150
+        && request.resource.data.city is string && request.resource.data.city.size() <= 100
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /users/{uid}/schedule/{id} {
+      allow read: if self(uid);
+      allow create: if self(uid)
+        && get(/databases/$(database)/documents/publicQuickShifts/$(id)).data.status == 'open'
+        && getAfter(/databases/$(database)/documents/publicQuickShifts/$(id)).data.status == 'filled'
+        && request.resource.data == get(/databases/$(database)/documents/publicQuickShifts/$(id)).data;
+    }
     // Only public listing fields belong here. Publishing is server-only.
     match /publicQuickShifts/{id} {
       allow read: if resource.data.status == 'open';
+      allow update: if request.auth != null
+        && resource.data.status == 'open' && resource.data.startsAt > request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'filled'
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/schedule/$(id))
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/schedule/$(id));
     }
     match /workers/{uid}/savedShifts/{id} {
       function owner() {
@@ -34,4 +67,5 @@ service cloud.firestore {
     }
   }
 }
+
 
