@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,22 +7,36 @@ import 'package:job_app/jobs.dart';
 import 'package:job_app/other_app.dart';
 
 void main() {
-  final job = Job(
-      'Shop assistant',
-      'Corner Market',
-      'Berlin',
-      'Help our customers',
-      'https://www.arbeitnow.com/jobs/a',
-      false,
-      1700000000);
-  test('Saved listings preserve their IDs and reject external redirects', () {
-    expect(Job.read(job.toMap())!.id, job.id);
-    expect(Job.read({...job.toMap(), 'url': 'https://example.com/jobs/a'}),
-        isNull);
-    expect(job.matches('berlin shop', false), isTrue);
-    expect(job.matches('', true), isFalse);
+  final tomorrow = DateTime.now().add(const Duration(days: 1));
+  final job = Job('a', 'Shop assistant', 'Corner Market', 'Berlin',
+      'Help our customers', tomorrow);
+  test('Only future open shifts are shown', () {
+    final fields = {
+      'title': job.title,
+      'company': job.company,
+      'location': job.location,
+      'status': 'open',
+      'startsAt': Timestamp.fromDate(tomorrow)
+    };
+    expect(Job.read('a', fields)!.id, 'a');
+    expect(Job.read('a', {...fields, 'status': 'closed'}), isNull);
+    expect(Job.read('a', {...fields, 'startsAt': Timestamp(100, 0)}), isNull);
   });
-  testWidgets('Worker opens jobs, searches, views details and keeps dark mode',
+  testWidgets('Empty shifts and pure black theme', (t) async {
+    SharedPreferences.setMockInitialValues({'night': true});
+    final prefs = await SharedPreferences.getInstance();
+    await t.pumpWidget(JobApp(prefs: prefs, fetch: () async => []));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Browse shifts as guest'));
+    await t.pumpAndSettle();
+    expect(find.text('Quick Shifts'), findsOneWidget);
+    expect(find.text('No shifts yet'), findsOneWidget);
+    final theme = Theme.of(t.element(find.text('Quick Shifts')));
+    expect(theme.scaffoldBackgroundColor, Colors.black);
+    expect(theme.colorScheme.surface, Colors.black);
+  });
+  testWidgets(
+      'Worker opens shifts, searches, views details and keeps dark mode',
       (t) async {
     await t.binding.setSurfaceSize(const Size(360, 740));
     addTearDown(() => t.binding.setSurfaceSize(null));
@@ -30,7 +45,7 @@ void main() {
     await t.pumpWidget(JobApp(prefs: prefs, fetch: () async => [job]));
     await t.pumpAndSettle();
     expect(find.text('Log in to JobApp'), findsOneWidget);
-    await t.tap(find.text('Browse jobs as guest'));
+    await t.tap(find.text('Browse shifts as guest'));
     await t.pumpAndSettle();
     expect(find.text('Employer'), findsNothing);
     await t.tap(find.byTooltip('Dark mode'));
@@ -43,7 +58,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(job.title));
     await t.pumpAndSettle();
-    expect(find.text('Apply on Arbeitnow'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
   });
   testWidgets('OtherApp opens only the employer dashboard', (t) async {
     await t.pumpWidget(const OtherApp());
